@@ -3,11 +3,11 @@ import http from "http";
 import cors from "cors";
 import dotenv from "dotenv";
 
-import authRoutes from "./routes/authRoutes.js";
-import updUserHomeArea from "./routes/updUserRoute.js";
+import authRoutes from "./src/routes/authRoutes.js";
+import updUserHomeArea from "./src/routes/updUserRoute.js";
 
-import { db } from "./db/index.ts";
-import {users } from "./db/schema.ts";
+import { db } from "./src/db/index.ts";
+import {users } from "./src/db/schema.ts";
 
 import { eq, sql } from "drizzle-orm";
 
