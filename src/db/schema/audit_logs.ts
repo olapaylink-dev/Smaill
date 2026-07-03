@@ -8,8 +8,8 @@ import {
   pgEnum,
 } from "drizzle-orm/pg-core";
 
-import { users } from "./users";
-import { organizations } from "./organizations";
+import { users } from "./users.ts";
+import { organizations } from "./organizations.ts";
 
 export const auditActionEnum = pgEnum("audit_action", [
   "LOGIN",

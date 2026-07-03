@@ -6,7 +6,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { roles } from "./roles";
-import { permissions } from "./permissions";
+import { permissions } from "./permissions.ts";
 
 export const rolePermissions = pgTable(
   "role_permissions",

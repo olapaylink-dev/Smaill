@@ -9,8 +9,8 @@ import {
   boolean,
 } from "drizzle-orm/pg-core";
 
-import { productItems } from "./product_items";
-import { users } from "./users";
+import { productItems } from "./product_items.ts";
+import { users } from "./users.ts";
 
 export const scanResultEnum = pgEnum("scan_result", [
   "GENUINE",

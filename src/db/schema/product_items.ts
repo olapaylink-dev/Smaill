@@ -9,8 +9,8 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 
-import { productCatalog } from "./product_catalog";
-import { users } from "./users";
+import { productCatalog } from "./product_catalog.ts";
+import { users } from "./users.ts";
 
 export const productItemStatusEnum = pgEnum("product_item_status", [
   "AVAILABLE",

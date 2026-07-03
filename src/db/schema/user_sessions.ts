@@ -7,7 +7,7 @@ import {
   inet,
 } from "drizzle-orm/pg-core";
 
-import { users } from "./users";
+import { users } from "./users.ts";
 
 export const userSessions = pgTable("user_sessions", {
   id: uuid("id")

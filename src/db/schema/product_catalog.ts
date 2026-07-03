@@ -10,8 +10,8 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 
-import { organizations } from "./organizations";
-import { users } from "./users";
+import { organizations } from "./organizations.ts";
+import { users } from "./users.ts";
 
 export const productStatusEnum = pgEnum("product_status", [
   "ACTIVE",

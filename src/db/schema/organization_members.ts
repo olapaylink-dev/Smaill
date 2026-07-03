@@ -5,9 +5,9 @@ import {
   pgEnum,
   unique,
 } from "drizzle-orm/pg-core";
-import { users } from "./users";
-import { organizations } from "./organizations";
-import { roles } from "./roles";
+import { users } from "./users.ts";
+import { organizations } from "./organizations.ts";
+import { roles } from "./roles.ts";
 
 export const memberStatusEnum = pgEnum("member_status", [
   "INVITED",

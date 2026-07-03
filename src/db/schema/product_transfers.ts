@@ -8,8 +8,8 @@ import {
   pgEnum,
 } from "drizzle-orm/pg-core";
 
-import { productItems } from "./product_items";
-import { users } from "./users";
+import { productItems } from "./product_items.ts";
+import { users } from "./users.ts";
 
 export const transferStatusEnum = pgEnum("transfer_status", [
   "PENDING",

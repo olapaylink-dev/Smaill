@@ -7,7 +7,7 @@ import {
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
-import { organizations } from "./organizations";
+import { organizations } from "./organizations.ts";
 
 export const roles = pgTable(
   "roles",

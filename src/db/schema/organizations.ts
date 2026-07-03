@@ -7,7 +7,7 @@ import {
   boolean,
   pgEnum,
 } from "drizzle-orm/pg-core";
-import { users } from "./users";
+import { users } from "./users.ts";
 
 export const organizationTypeEnum = pgEnum("organization_type", [
   "COMPANY",

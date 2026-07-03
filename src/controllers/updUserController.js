@@ -1,10 +1,10 @@
 import bcrypt from "bcrypt";
 import { v4 as uuidv4 } from "uuid";
 import jwt from "jsonwebtoken";
-import { db } from "../db/index.js";
-import { incidentReports, professions, users } from "../db/schema.js";
 import { eq, ilike, sql } from "drizzle-orm";
 import fs from "fs";
+import { db } from "../db/index.ts";
+import { users } from "../db/schema.ts";
 
 export const saveHomeArea = async (
   req,
