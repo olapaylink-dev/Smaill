@@ -1,0 +1,114 @@
+import bcrypt from "bcrypt";
+import { v4 as uuidv4 } from "uuid";
+import jwt from "jsonwebtoken";
+
+import { db } from "../db/index.js";
+import { users } from "../db/schema.js";
+
+// ======================
+// SIGNUP
+// ======================
+
+export const signup = async (req, res) => {
+  try {
+    const userId = uuidv4();
+
+    const { email, password, firstname, lastname , profession, phone, code} = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        error: "Missing fields",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const resp = await db
+      .insert(users)
+      .values({
+        userId,
+        fname: firstname,
+        lname: lastname,
+        email,
+        password: hashedPassword,
+        profession,
+        phone,
+        code
+      })
+      .returning();
+
+    const token = jwt.sign(
+      {
+        userId: userId,
+        email: email,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.json({
+      message: "User account successfully created",
+      user: resp[0],
+      token
+    });
+  } catch (err) {
+    console.error(err);
+
+    res.status(500).json({
+      error: "Something went wrong",
+    });
+  }
+};
+
+// ======================
+// LOGIN
+// ======================
+
+export const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await db.query.users.findFirst({
+      where: (users, { eq }) => eq(users.email, email),
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        error: "Invalid credentials",
+      });
+    }
+
+    const validPassword = await bcrypt.compare(password, user.password);
+
+    if (!validPassword) {
+      return res.status(400).json({
+        error: "Invalid credentials",
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        userId: user.userId,
+        email: user.email,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    console.log("Login successful -----", token);
+
+    const { password: _, ...userWithoutPassword } = user;
+
+    res.json({
+      message: "Login successful",
+      user: userWithoutPassword,
+      token,
+    });
+  } catch (err) {
+    console.error(err);
+
+    res.status(500).json({
+      error: "Something went wrong",
+    });
+  }
+};
