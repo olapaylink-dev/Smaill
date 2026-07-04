@@ -8,8 +8,9 @@ import { users } from "../db/schema.ts";
 
 export const verify = async (req, res) => {
   try {
-    const { code, ipAddress, latitude, longitude, deviceInfo } = req.body;
-    if (!code) {
+    console.log(req.body,"  =====================");
+    const { verificationCode, ipAddress, latitude, longitude, deviceInfo } = req.body;
+    if (!verificationCode) {
         return res.status(400).json({
             success: false,
             message: "Verification code is required"
@@ -19,7 +20,7 @@ export const verify = async (req, res) => {
     const product = await db.query.productItems.findFirst({
         where: eq(
             productItems.verificationCode,
-            code
+            verificationCode
         ),
         with: {
             product: true,
