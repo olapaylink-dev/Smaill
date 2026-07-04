@@ -25,9 +25,9 @@
 // export const db = drizzle(client);
 
 
-export * from "./schema/users.js";
-export * from "./schema/organizations.js";
-export * from "./schema/product_items.js";
+export * from "./schema/users.ts";
+export * from "./schema/organizations.ts";
+export * from "./schema/product_items.ts";
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
