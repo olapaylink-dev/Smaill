@@ -10,6 +10,7 @@ import { users } from "../db/schema.ts";
 // ======================
 
 export const signup = async (req, res) => {
+  console.log(req.body);
   try {
     const {
       firstName,
@@ -39,6 +40,7 @@ export const signup = async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 12);
 
+    console.log("==========================")
     const [user] = await db
       .insert(users)
       .values({
