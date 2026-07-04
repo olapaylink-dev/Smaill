@@ -1,0 +1,108 @@
+import bcrypt from "bcrypt";
+import { v4 as uuidv4 } from "uuid";
+import jwt from "jsonwebtoken";
+
+import { db } from "../db/index.ts";
+import { users } from "../db/schema.ts";
+
+
+export const verify = async (req, res) => {
+  try {
+    const { code, ipAddress, latitude, longitude, deviceInfo } = req.body;
+    if (!code) {
+        return res.status(400).json({
+            success: false,
+            message: "Verification code is required"
+        });
+    }
+
+    const product = await db.query.productItems.findFirst({
+        where: eq(
+            productItems.verificationCode,
+            code
+        ),
+        with: {
+            product: true,
+            currentOwner: {
+                columns: {
+                    id: true,
+                    firstName: true,
+                    lastName: true
+                }
+            }
+        }
+    });
+
+    await db.insert(productScans).values({
+        scannedCode: verificationCode,
+        result: "NOT_FOUND",
+        source: "CUSTOMER",
+        ipAddress,
+        latitude,
+        longitude,
+        deviceInfo
+    });
+
+    let result = "GENUINE";
+
+    if(product.status === "RECALLED")
+        result = "RECALLED";
+
+    if(product.status === "BLOCKED")
+        result = "BLOCKED";
+
+    if(product.status === "EXPIRED")
+        result = "EXPIRED";
+
+    return res.status(404).json({
+        success: false,
+        message: "Invalid product"
+    });
+
+    await db.insert(productScans).values({
+        productItemId: product.id,
+        scannedBy: req.user?.id,
+        scannedCode: verificationCode,
+        result,
+        source: "CUSTOMER",
+        latitude,
+        longitude,
+        ipAddress,
+        deviceInfo,
+        isOwnerAtScan:
+            req.user?.id === product.currentOwnerId
+    });
+
+    await db.update(productItems)
+    .set({
+        totalScans: sql`${productItems.totalScans} + 1`
+    })
+    .where(eq(productItems.id, product.id));
+
+    return res.json({
+
+        success: true,
+
+        message: "Product verified",
+
+        data: {
+            id: product.id,
+            productName: product.product.name,
+            brand: product.product.brand,
+            serialNumber: product.serialNumber,
+            owner: product.currentOwner,
+            manufacturedAt: product.manufacturedAt,
+            expiresAt: product.expiresAt,
+            status: product.status,
+            scanResult: result
+        }
+    });
+
+  } catch (err) {
+    console.error(err);
+
+    res.status(500).json({
+      error: "Something went wrong",
+    });
+  }
+};

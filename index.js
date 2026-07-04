@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 
 import authRoutes from "./src/routes/authRoutes.js";
 import updUserHomeArea from "./src/routes/updUserRoute.js";
+import verify from "./src/routes/verifyRoute.js";
 
 import { db } from "./src/db/index.ts";
 import {users } from "./src/db/schema.ts";
@@ -27,6 +28,7 @@ app.use(
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", updUserHomeArea);
+app.use('api/products',verify)
 
 const PORT = 3000;
 
