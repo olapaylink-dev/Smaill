@@ -28,7 +28,7 @@ app.use(
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", updUserHomeArea);
-app.use('api/products',verify)
+app.use('/api/products',verify)
 
 const PORT = 3000;
 
