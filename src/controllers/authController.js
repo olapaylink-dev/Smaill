@@ -11,35 +11,53 @@ import { users } from "../db/schema.ts";
 
 export const signup = async (req, res) => {
   try {
-    const userId = uuidv4();
+    const {
+      firstName,
+      lastName,
+      email,
+      phone,
+      password,
+    } = req.body;
 
-    const { email, password, firstname, lastname , profession, phone, code} = req.body;
-
-    if (!email || !password) {
+    if (!firstName || !lastName || !email || !password) {
       return res.status(400).json({
-        error: "Missing fields",
+        success: false,
+        message: "Missing required fields.",
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const existingUser = await db.query.users.findFirst({
+      where: eq(users.email, email.toLowerCase()),
+    });
 
-    const resp = await db
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "Email already exists.",
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const [user] = await db
       .insert(users)
       .values({
-        userId,
-        fname: firstname,
-        lname: lastname,
-        email,
-        password: hashedPassword,
-        profession,
+        firstName,
+        lastName,
+        email: email.toLowerCase(),
         phone,
-        code
+        passwordHash,
       })
-      .returning();
+      .returning({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        email: users.email,
+      });
+
 
     const token = jwt.sign(
       {
-        userId: userId,
         email: email,
       },
       process.env.JWT_SECRET,
@@ -47,18 +65,78 @@ export const signup = async (req, res) => {
     );
 
     res.json({
+      success:true,
       message: "User account successfully created",
-      user: resp[0],
+      user,
       token
     });
+
+    // return res.status(201).json({
+    //   success: true,
+    //   message: "Registration successful.",
+    //   data: user,
+    // });
+
   } catch (err) {
     console.error(err);
 
-    res.status(500).json({
-      error: "Something went wrong",
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong.",
     });
   }
 };
+
+// export const signup = async (req, res) => {
+//   try {
+//     const userId = uuidv4();
+
+//     const { email, password, firstname, lastname , profession, phone, code} = req.body;
+
+//     if (!email || !password) {
+//       return res.status(400).json({
+//         error: "Missing fields",
+//       });
+//     }
+
+//     const hashedPassword = await bcrypt.hash(password, 10);
+
+//     const resp = await db
+//       .insert(users)
+//       .values({
+//         userId,
+//         fname: firstname,
+//         lname: lastname,
+//         email,
+//         password: hashedPassword,
+//         profession,
+//         phone,
+//         code
+//       })
+//       .returning();
+
+//     const token = jwt.sign(
+//       {
+//         userId: userId,
+//         email: email,
+//       },
+//       process.env.JWT_SECRET,
+//       { expiresIn: "7d" }
+//     );
+
+//     res.json({
+//       message: "User account successfully created",
+//       user: resp[0],
+//       token
+//     });
+//   } catch (err) {
+//     console.error(err);
+
+//     res.status(500).json({
+//       error: "Something went wrong",
+//     });
+//   }
+// };
 
 // ======================
 // LOGIN
