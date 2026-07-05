@@ -164,7 +164,7 @@ export const login = async (req, res) => {
 
     console.log(user),"  pppppppppppppppppppppppp";
 
-    const validPassword = await bcrypt.compare(password, user.password);
+    const validPassword = await bcrypt.compare(password, user.passwordHash);
 
     if (!validPassword) {
       return res.status(400).json({
