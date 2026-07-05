@@ -150,6 +150,8 @@ export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    console.log(req.body),"  ooooooooooooooooooooo";
+
     const user = await db.query.users.findFirst({
       where: (users, { eq }) => eq(users.email, email),
     });
@@ -159,6 +161,8 @@ export const login = async (req, res) => {
         error: "Invalid credentials",
       });
     }
+
+
 
     const validPassword = await bcrypt.compare(password, user.password);
 
