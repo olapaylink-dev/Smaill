@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 
 import { db } from "../db/index.js";
 import { users } from "../db/schema.ts";
+import { eq } from "drizzle-orm";
 
 // ======================
 // SIGNUP
