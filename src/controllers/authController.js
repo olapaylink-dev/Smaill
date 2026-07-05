@@ -170,7 +170,6 @@ export const login = async (req, res) => {
 
     const token = jwt.sign(
       {
-        userId: user.userId,
         email: user.email,
       },
       process.env.JWT_SECRET,
