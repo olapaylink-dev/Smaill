@@ -56,6 +56,7 @@ export const signup = async (req, res) => {
         firstName: users.firstName,
         lastName: users.lastName,
         email: users.email,
+        phone:users.phone
       });
 
 
