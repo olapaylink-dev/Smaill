@@ -176,8 +176,6 @@ export const login = async (req, res) => {
       { expiresIn: "7d" }
     );
 
-    console.log("Login successful -----", token);
-
     const { password: _, ...userWithoutPassword } = user;
 
     res.json({
