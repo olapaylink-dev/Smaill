@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from "uuid";
 import jwt from "jsonwebtoken";
 import { eq, ilike, sql } from "drizzle-orm";
 import fs from "fs";
-import { db } from "../db/index.ts";
+import { db } from "../db/index.js";
 import { users } from "../db/schema.ts";
 
 export const saveHomeArea = async (

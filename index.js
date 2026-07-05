@@ -7,7 +7,7 @@ import authRoutes from "./src/routes/authRoutes.js";
 import updUserHomeArea from "./src/routes/updUserRoute.js";
 import verify from "./src/routes/verifyRoute.js";
 
-import { db } from "./src/db/index.ts";
+import { db } from "./src/db/index.js";
 import {users } from "./src/db/schema.ts";
 
 import { eq, sql } from "drizzle-orm";
