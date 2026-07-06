@@ -1,0 +1,131 @@
+import { db } from "../db/index.js";
+
+import { productCatalog } from "../db/schema/product_catalog.js";
+
+import { and, eq } from "drizzle-orm";
+
+export const createProduct = async (req, res) => {
+  try {
+
+    const {
+      organizationId,
+      createdBy,
+      name,
+      description,
+      brand,
+      sku,
+      category,
+      imageUrl,
+      unit,
+      weight,
+      barcode,
+      status,
+    } = req.body;
+
+    //----------------------------------------------------
+    // Validation
+    //----------------------------------------------------
+
+    if (!organizationId) {
+      return res.status(400).json({
+        success: false,
+        message: "Organization is required.",
+      });
+    }
+
+    if (!name || name.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Product name is required.",
+      });
+    }
+
+    //----------------------------------------------------
+    // Check duplicate SKU within organization
+    //----------------------------------------------------
+
+    if (sku && sku.trim() !== "") {
+
+      const existingProduct =
+        await db.query.productCatalog.findFirst({
+
+          where: and(
+            eq(productCatalog.organizationId, organizationId),
+            eq(productCatalog.sku, sku),
+          ),
+        });
+
+      if (existingProduct) {
+
+        return res.status(409).json({
+          success: false,
+          message:
+            "A product with this SKU already exists.",
+        });
+
+      }
+    }
+
+    //----------------------------------------------------
+    // Insert
+    //----------------------------------------------------
+
+    const [product] = await db
+      .insert(productCatalog)
+      .values({
+
+        organizationId,
+
+        createdBy,
+
+        name: name.trim(),
+
+        description: description || null,
+
+        brand: brand || null,
+
+        sku: sku || null,
+
+        category: category || null,
+
+        imageUrl: imageUrl || null,
+
+        unit: unit || null,
+
+        weight: weight || null,
+
+        barcode: barcode || null,
+
+        status: status || "ACTIVE",
+
+      })
+      .returning();
+
+    //----------------------------------------------------
+    // Success
+    //----------------------------------------------------
+
+    return res.status(201).json({
+
+      success: true,
+
+      message: "Product created successfully.",
+
+      data: product,
+
+    });
+
+  } catch (error) {
+
+    console.error(error);
+
+    return res.status(500).json({
+
+      success: false,
+
+      message: error.message,
+
+    });
+
+  }
+};

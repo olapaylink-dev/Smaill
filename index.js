@@ -11,6 +11,8 @@ import { db } from "./src/db/index.js";
 import {users } from "./src/db/schema.ts";
 
 import { eq, sql } from "drizzle-orm";
+import productItemRoutes from "./routes/productItemRoutes.js";
+import productCatalogRoutes from "./routes/productCatalogRoutes.js";
 
 dotenv.config();
 
@@ -29,6 +31,9 @@ app.use(
 app.use("/api/auth", authRoutes);
 app.use("/api/users", updUserHomeArea);
 app.use('/api/products',verify)
+app.use("/api/product-items", productItemRoutes);
+app.use("/api/products", productCatalogRoutes);
+app.use("/api", uploadRoute);
 
 const PORT = 3000;
 
