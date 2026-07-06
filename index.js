@@ -11,8 +11,8 @@ import { db } from "./src/db/index.js";
 import {users } from "./src/db/schema.ts";
 
 import { eq, sql } from "drizzle-orm";
-import productItemRoutes from "./routes/productItemRoutes.js";
-import productCatalogRoutes from "./routes/productCatalogRoutes.js";
+import productItemRoutes from "./src/routes/productItemRoutes.js";
+import productCatalogRoutes from "./src/routes/productCatalogRoutes.js";
 
 dotenv.config();
 
