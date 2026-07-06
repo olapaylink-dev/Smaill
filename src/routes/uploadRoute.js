@@ -5,6 +5,7 @@ import upload from "./multer.js";
 const router = express.Router();
 
 router.post("/upload", upload.single("image"), async (req, res) => {
+    console.log("Calling")
   try {
     if (!req.file) {
       return res.status(400).json({
