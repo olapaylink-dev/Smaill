@@ -1,5 +1,5 @@
 import { db } from "../db/index.js";
-import { productItems } from "../db/schema/product_items.js";
+import { productItems } from "../db/schema/product_items.ts";
 
 export const createProductItem = async (req, res) => {
   try {

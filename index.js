@@ -13,6 +13,7 @@ import {users } from "./src/db/schema.ts";
 import { eq, sql } from "drizzle-orm";
 import productItemRoutes from "./src/routes/productItemRoutes.js";
 import productCatalogRoutes from "./src/routes/productCatalogRoutes.js";
+import uploadRoute from "./src/routes/uploadRoute.js";
 
 dotenv.config();
 

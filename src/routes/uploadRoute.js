@@ -1,6 +1,6 @@
-const express = require("express");
-const cloudinary = require("./cloudinary");
-const upload = require("./multer");
+import express from "express";
+import cloudinary from "./cloudinary.js";
+import upload from "./multer.js";
 
 const router = express.Router();
 
@@ -20,14 +20,17 @@ router.post("/upload", upload.single("image"), async (req, res) => {
             folder: "smaill/products",
           },
           (error, result) => {
-            if (error) reject(error);
-            else resolve(result);
+            if (error) {
+              reject(error);
+            } else {
+              resolve(result);
+            }
           }
         )
         .end(req.file.buffer);
     });
 
-    res.json({
+    res.status(200).json({
       success: true,
       imageUrl: result.secure_url,
       publicId: result.public_id,
@@ -38,8 +41,9 @@ router.post("/upload", upload.single("image"), async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Upload failed",
+      error: err.message,
     });
   }
 });
 
-module.exports = router;
+export default router;

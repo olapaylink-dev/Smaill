@@ -1,6 +1,6 @@
 import { db } from "../db/index.js";
 
-import { productCatalog } from "../db/schema/product_catalog.js";
+import { productCatalog } from "../db/schema/product_catalog.ts";
 
 import { and, eq } from "drizzle-orm";
 
