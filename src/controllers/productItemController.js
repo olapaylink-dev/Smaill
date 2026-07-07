@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { productItems } from "../db/schema/product_items.ts";
+import { productCatalog } from "../db/schema/product_catalog.ts";
 import { generateEAN13 } from "../utils/barcode.js";
 import { generateBatchNumber } from "../utils/generateBatchNumber.js";
 import { generateSerialNumber } from "../utils/generateSerialNumber.js";
