@@ -32,7 +32,7 @@ app.use(
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", updUserHomeArea);
-app.use('/api/products',verify)
+app.use('/api/product',verify)
 app.use("/api/product-items", productItemRoutes);
 app.use("/api/products", productCatalogRoutes);
 app.use("/api", uploadRoute);

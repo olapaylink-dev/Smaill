@@ -1,9 +1,9 @@
 import { db } from "../db/index.js";
-
 import { productCatalog } from "../db/schema/product_catalog.ts";
-
 import { and, eq } from "drizzle-orm";
 import { generateEAN13 } from "../utils/barcode.js";
+import { productCatalog } from "../db/schema/productCatalog.js";
+import { organizations } from "../db/schema/organizations.js";
 
 export const createProduct = async (req, res) => {
   try {
@@ -132,3 +132,44 @@ export const createProduct = async (req, res) => {
 
   }
 };
+
+export async function getMyProducts(req, res) {
+  try {
+    const ownerId = req.user.id;
+
+    const products = await db
+      .select({
+        id: productCatalog.id,
+        name: productCatalog.name,
+        sku: productCatalog.sku,
+        brand: productCatalog.brand,
+        category: productCatalog.category,
+        imageUrl: productCatalog.imageUrl,
+        organizationId: productCatalog.organizationId,
+        organizationName: organizations.name,
+      })
+      .from(productCatalog)
+      .innerJoin(
+        organizations,
+        eq(
+          productCatalog.organizationId,
+          organizations.id,
+        ),
+      )
+      .where(
+        eq(organizations.ownerId, ownerId),
+      );
+
+    return res.status(200).json({
+      success: true,
+      data: products,
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch products.",
+    });
+  }
+}
