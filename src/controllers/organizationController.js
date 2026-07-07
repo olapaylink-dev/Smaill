@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { organizations } from "../db/schema/organizations.ts";
 
