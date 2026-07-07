@@ -91,17 +91,17 @@ export async function createOrganization(req, res) {
 }
 
 export async function getMyOrganizations(req, res) {
-  const organizations = await db.query.organizations.findMany({
+  const organizatns = await db.query.organizations.findMany({
     where: eq(
       organizations.ownerId,
       req.user.id,
     ),
   });
 
-  console.log(organizations,"   oooooooooooooooooooooooo");
+  console.log(organizatns,"   oooooooooooooooooooooooo");
 
   res.json({
     success: true,
-    data: organizations,
+    data: organizatns,
   });
 }
