@@ -22,7 +22,7 @@ export const createProductItem = async (req, res) => {
     // Validation
     //--------------------------------------------
 
-    const batchNumber = generateBatchNumber();
+    const batchNumber = generateBatchNumber(1);
 
       await db.transaction(async (tx) => {
 

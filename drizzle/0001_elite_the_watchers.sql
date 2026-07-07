@@ -1,0 +1,1 @@
+ALTER TABLE "product_items" ADD COLUMN "barcode" varchar(150) NOT NULL;
