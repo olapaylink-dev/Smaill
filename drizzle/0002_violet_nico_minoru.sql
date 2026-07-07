@@ -1,0 +1,1 @@
+ALTER TABLE "product_catalog" ADD COLUMN "last_serial_number" integer DEFAULT 0 NOT NULL;

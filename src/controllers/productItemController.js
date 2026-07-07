@@ -22,10 +22,7 @@ export const createProductItem = async (req, res) => {
     // Validation
     //--------------------------------------------
 
-    // Get current product
-  const product = await tx.query.productCatalog.findFirst({
-    where: eq(productCatalog.id, productId),
-  });
+   
 
   const start = product.lastSerialNumber + 1;
   const end = start + quantity - 1;
@@ -33,6 +30,11 @@ export const createProductItem = async (req, res) => {
     const batchNumber = generateBatchNumber(1);
 
       await db.transaction(async (tx) => {
+
+         // Get current product
+        const product = await tx.query.productCatalog.findFirst({
+          where: eq(productCatalog.id, productId),
+        });
 
         const items = [];
 
@@ -67,7 +69,7 @@ export const createProductItem = async (req, res) => {
             lastSerialNumber: end,
           })
           .where(eq(productCatalog.id, productId));
-          
+
     });
 
     return res.status(200).json({
