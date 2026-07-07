@@ -11,7 +11,7 @@ router.post(
   createOrganization,
 );
 
-router.post(
+router.get(
   "/get-my-organizations",
   authenticate,
   getMyOrganizations
