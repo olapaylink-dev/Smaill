@@ -62,6 +62,7 @@ export const signup = async (req, res) => {
 
     const token = jwt.sign(
       {
+        id:user.id,
         email: email,
       },
       process.env.JWT_SECRET,
@@ -174,6 +175,7 @@ export const login = async (req, res) => {
 
     const token = jwt.sign(
       {
+        id:user.id,
         email: user.email,
       },
       process.env.JWT_SECRET,
