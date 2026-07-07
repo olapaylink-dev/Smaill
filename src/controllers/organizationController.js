@@ -88,3 +88,17 @@ export async function createOrganization(req, res) {
     });
   }
 }
+
+export async function getMyOrganizations(req, res) {
+  const organizations = await db.query.organizations.findMany({
+    where: eq(
+      organizations.ownerId,
+      req.user.id,
+    ),
+  });
+
+  res.json({
+    success: true,
+    data: organizations,
+  });
+}
