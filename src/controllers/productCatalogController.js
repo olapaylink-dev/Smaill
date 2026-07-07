@@ -3,6 +3,7 @@ import { db } from "../db/index.js";
 import { productCatalog } from "../db/schema/product_catalog.ts";
 
 import { and, eq } from "drizzle-orm";
+import { generateEAN13 } from "../utils/barcode.js";
 
 export const createProduct = async (req, res) => {
   try {
@@ -18,7 +19,7 @@ export const createProduct = async (req, res) => {
       imageUrl,
       unit,
       weight,
-      barcode,
+      // barcode,
       status,
     } = req.body;
 
@@ -70,6 +71,8 @@ export const createProduct = async (req, res) => {
     // Insert
     //----------------------------------------------------
 
+    const barcode = generateEAN13();
+
     const [product] = await db
       .insert(productCatalog)
       .values({
@@ -105,7 +108,7 @@ export const createProduct = async (req, res) => {
     // Success
     //----------------------------------------------------
 
-    return res.status(201).json({
+    return res.status(200).json({
 
       success: true,
 
