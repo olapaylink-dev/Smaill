@@ -1,70 +1,62 @@
 import { db } from "../db/index.js";
 import { productItems } from "../db/schema/product_items.ts";
+import { generateEAN13 } from "../utils/barcode.js";
+import { generateSerialNumber } from "../utils/generateSerialNumber.js";
+import { generateVerificationCode } from "../utils/generateVerificationCode.js";
 
 export const createProductItem = async (req, res) => {
   try {
     const {
+      product,
       productId,
-      serialNumber,
-      verificationCode,
-      batchNumber,
       manufacturedAt,
       expiresAt,
       currentOwnerId,
       status,
+      quantity
     } = req.body;
+    
 
     //--------------------------------------------
     // Validation
     //--------------------------------------------
 
-    if (!productId) {
-      return res.status(400).json({
-        success: false,
-        message: "Product is required.",
-      });
-    }
+    const batchNumber = generateBatchNumber();
 
-    if (!serialNumber) {
-      return res.status(400).json({
-        success: false,
-        message: "Serial number is required.",
-      });
-    }
+      await db.transaction(async (tx) => {
 
-    if (!verificationCode) {
-      return res.status(400).json({
-        success: false,
-        message: "Verification code is required.",
-      });
-    }
+        const items = [];
 
-    //--------------------------------------------
-    // Insert
-    //--------------------------------------------
+        for (let i = 0; i < quantity; i++) {
 
-    const [item] = await db
-      .insert(productItems)
-      .values({
-        productId,
-        serialNumber,
-        verificationCode,
-        batchNumber,
-        manufacturedAt: manufacturedAt
-            ? new Date(manufacturedAt)
-            : null,
-        expiresAt: expiresAt
-            ? new Date(expiresAt)
-            : null,
-        currentOwnerId: currentOwnerId || null,
-        status: status || "AVAILABLE",
-      })
-      .returning();
+            const barcode = await generateEAN13(tx);
 
-    return res.status(201).json({
+            items.push({
+                productId,
+                serialNumber: generateSerialNumber(product.sku,i + 1),
+                verificationCode: generateVerificationCode(),
+                barcode,
+                batchNumber,
+                manufacturedAt: manufacturedAt
+                    ? new Date(manufacturedAt)
+                    : null,
+                expiresAt: expiresAt
+                    ? new Date(expiresAt)
+                    : null,
+                currentOwnerId,
+                status: status ?? "AVAILABLE",
+            });
+        }
+
+        await tx
+            .insert(productItems)
+            .values(items);
+    });
+
+    return res.status(200).json({
       success: true,
       message: "Product item created successfully.",
-      data: item,
+      // data: item,
     });
 
   } catch (err) {
