@@ -7,7 +7,7 @@ import { generateVerificationCode } from "../utils/generateVerificationCode.js";
 export const createProductItem = async (req, res) => {
   try {
     const {
-      product,
+      sku,
       productId,
       manufacturedAt,
       expiresAt,
@@ -33,7 +33,7 @@ export const createProductItem = async (req, res) => {
 
             items.push({
                 productId,
-                serialNumber: generateSerialNumber(product.sku,i + 1),
+                serialNumber: generateSerialNumber(sku,i + 1),
                 verificationCode: generateVerificationCode(),
                 barcode,
                 batchNumber,
