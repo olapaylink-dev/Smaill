@@ -42,6 +42,10 @@ export const productItems = pgTable(
       length: 150,
     }).notNull(),
 
+    barcode: varchar("barcode", {
+      length: 150,
+    }).notNull(),
+
     /**
      * Secret code encoded in the QR code.
      * Used during verification.
