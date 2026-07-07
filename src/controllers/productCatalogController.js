@@ -2,8 +2,7 @@ import { db } from "../db/index.js";
 import { productCatalog } from "../db/schema/product_catalog.ts";
 import { and, eq } from "drizzle-orm";
 import { generateEAN13 } from "../utils/barcode.js";
-import { productCatalog } from "../db/schema/productCatalog.js";
-import { organizations } from "../db/schema/organizations.js";
+import { organizations } from "../db/schema/organizations.ts";
 
 export const createProduct = async (req, res) => {
   try {
