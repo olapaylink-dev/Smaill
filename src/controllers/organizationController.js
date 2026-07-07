@@ -19,6 +19,8 @@ export async function createOrganization(req, res) {
       address,
     } = req.body;
 
+    console.log(req.body, "-------------------------------", ownerId)
+
     //-------------------------------------
     // Validation
     //-------------------------------------
