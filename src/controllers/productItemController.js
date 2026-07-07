@@ -24,8 +24,7 @@ export const createProductItem = async (req, res) => {
 
    
 
-  const start = product.lastSerialNumber + 1;
-  const end = start + quantity - 1;
+  
 
     const batchNumber = generateBatchNumber(1);
 
@@ -35,6 +34,9 @@ export const createProductItem = async (req, res) => {
         const product = await tx.query.productCatalog.findFirst({
           where: eq(productCatalog.id, productId),
         });
+
+        const start = product.lastSerialNumber + 1;
+        const end = start + quantity - 1;
 
         const items = [];
 
