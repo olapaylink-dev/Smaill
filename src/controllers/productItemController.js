@@ -22,13 +22,21 @@ export const createProductItem = async (req, res) => {
     // Validation
     //--------------------------------------------
 
+    // Get current product
+  const product = await tx.query.productCatalog.findFirst({
+    where: eq(productCatalog.id, productId),
+  });
+
+  const start = product.lastSerialNumber + 1;
+  const end = start + quantity - 1;
+
     const batchNumber = generateBatchNumber(1);
 
       await db.transaction(async (tx) => {
 
         const items = [];
 
-        for (let i = 0; i < quantity; i++) {
+        for (let i = start; i <= end; i++) {
 
             const barcode = await generateEAN13(tx);
 
@@ -52,6 +60,14 @@ export const createProductItem = async (req, res) => {
         await tx
             .insert(productItems)
             .values(items);
+
+        await tx
+          .update(productCatalog)
+          .set({
+            lastSerialNumber: end,
+          })
+          .where(eq(productCatalog.id, productId));
+          
     });
 
     return res.status(200).json({

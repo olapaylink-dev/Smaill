@@ -95,6 +95,10 @@ export const productCatalog = pgTable(
     })
       .defaultNow()
       .notNull(),
+    
+    lastSerialNumber: integer("last_serial_number")
+      .default(0)
+      .notNull(),
   },
   (table) => ({
     uniqueSkuPerOrganization: unique().on(
