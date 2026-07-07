@@ -1,6 +1,7 @@
 import { db } from "../db/index.js";
 import { productItems } from "../db/schema/product_items.ts";
 import { generateEAN13 } from "../utils/barcode.js";
+import { generateBatchNumber } from "../utils/generateBatchNumber.js";
 import { generateSerialNumber } from "../utils/generateSerialNumber.js";
 import { generateVerificationCode } from "../utils/generateVerificationCode.js";
 
