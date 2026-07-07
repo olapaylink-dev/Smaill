@@ -97,6 +97,8 @@ export async function getMyOrganizations(req, res) {
     ),
   });
 
+  console.log(organizations,"   oooooooooooooooooooooooo");
+
   res.json({
     success: true,
     data: organizations,

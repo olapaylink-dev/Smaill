@@ -13,6 +13,7 @@ router.post(
 
 router.post(
   "/get-my-organizations",
+  authenticate,
   getMyOrganizations
 );
 
