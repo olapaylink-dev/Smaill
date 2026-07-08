@@ -24,10 +24,6 @@ export const createProductItem = async (req, res) => {
     // Validation
     //--------------------------------------------
 
-   
-
-  
-
     const batchNumber = generateBatchNumber(1);
 
       await db.transaction(async (tx) => {
@@ -91,5 +87,142 @@ export const createProductItem = async (req, res) => {
       message: err.message,
     });
 
+  }
+};
+
+export const getProductItems = async (
+  req,
+  res,
+) => {
+  try {
+    const {
+      productId,
+      page = 1,
+      limit = 20,
+      search = "",
+    } = req.query;
+
+    if (!productId) {
+      return res.status(400).json({
+        message: "productId is required.",
+      });
+    }
+
+    const offset =
+      (Number(page) - 1) * Number(limit);
+
+    //-----------------------------------------
+    // Build WHERE clause
+    //-----------------------------------------
+
+    const conditions = [
+      eq(productItems.productId, productId),
+    ];
+
+    if (search.trim() !== "") {
+      conditions.push(
+        ilike(
+          productItems.serialNumber,
+          `%${search}%`,
+        ),
+      );
+    }
+
+    //-----------------------------------------
+    // Query
+    //-----------------------------------------
+
+    const items = await db
+      .select({
+        id: productItems.id,
+
+        serialNumber:
+          productItems.serialNumber,
+
+        barcode: productItems.barcode,
+
+        verificationCode:
+          productItems.verificationCode,
+
+        batchNumber:
+          productItems.batchNumber,
+
+        manufacturedAt:
+          productItems.manufacturedAt,
+
+        expiresAt:
+          productItems.expiresAt,
+
+        firstActivatedAt:
+          productItems.firstActivatedAt,
+
+        status: productItems.status,
+
+        totalScans:
+          productItems.totalScans,
+
+        hasBeenTransferred:
+          productItems.hasBeenTransferred,
+
+        createdAt:
+          productItems.createdAt,
+
+        productName:
+          productCatalog.name,
+
+        imageUrl:
+          productCatalog.imageUrl,
+      })
+      .from(productItems)
+      .leftJoin(
+        productCatalog,
+        eq(
+          productItems.productId,
+          productCatalog.id,
+        ),
+      )
+      .where(and(...conditions))
+      .orderBy(
+        desc(productItems.createdAt),
+      )
+      .limit(Number(limit))
+      .offset(offset);
+
+    //-----------------------------------------
+    // Total count
+    //-----------------------------------------
+
+    const [{ count }] = await db
+      .select({
+        count: sql`count(*)`,
+      })
+      .from(productItems)
+      .where(and(...conditions));
+
+    return res.status(200).json({
+      message:
+        "Product items loaded successfully.",
+
+      data: items,
+
+      pagination: {
+        page: Number(page),
+
+        limit: Number(limit),
+
+        total: Number(count),
+
+        totalPages: Math.ceil(
+          Number(count) / Number(limit),
+        ),
+      },
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      message:
+        "Unable to fetch product items.",
+    });
   }
 };
