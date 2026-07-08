@@ -3,7 +3,6 @@ import { productCatalog } from "../db/schema/product_catalog.ts";
 import { and, eq } from "drizzle-orm";
 import { generateEAN13 } from "../utils/barcode.js";
 import { organizations } from "../db/schema/organizations.ts";
-import { db } from "../db/index.js";
 import { productItems } from "../db/schema/product_items.js";
 
 import {
