@@ -33,7 +33,7 @@ export const saveHomeArea = async (
       })
       .where(eq(users.userId, userId));
 
-      console.log("Saving area", JSON.stringify(homeArea));
+      //console.log("Saving area", JSON.stringify(homeArea));
 
     return res.status(200).json({
       success: true,

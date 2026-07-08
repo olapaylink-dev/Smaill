@@ -115,6 +115,9 @@ export const getProductItems = async (
     // Build WHERE clause
     //-----------------------------------------
 
+    console.log(req.query);
+    console.log("=========================")
+
     const conditions = [
       eq(productItems.productId, productId),
     ];

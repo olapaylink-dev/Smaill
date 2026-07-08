@@ -20,7 +20,7 @@ export async function createOrganization(req, res) {
       address,
     } = req.body;
 
-    console.log(req.body, "-------------------------------", ownerId)
+    //console.log(req.body, "-------------------------------", ownerId)
 
     //-------------------------------------
     // Validation
@@ -98,7 +98,7 @@ export async function getMyOrganizations(req, res) {
     ),
   });
 
-  console.log(organizatns,"   oooooooooooooooooooooooo");
+  //console.log(organizatns,"   oooooooooooooooooooooooo");
 
   res.json({
     success: true,

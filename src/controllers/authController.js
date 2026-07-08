@@ -11,7 +11,7 @@ import { eq } from "drizzle-orm";
 // ======================
 
 export const signup = async (req, res) => {
-  console.log(req.body);
+  //console.log(req.body);
   try {
     const {
       firstName,
@@ -41,7 +41,7 @@ export const signup = async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 12);
 
-    console.log("==========================")
+    //console.log("==========================")
     const [user] = await db
       .insert(users)
       .values({
@@ -151,7 +151,7 @@ export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    console.log(req.body),"  ooooooooooooooooooooo";
+    //console.log(req.body),"  ooooooooooooooooooooo";
 
     const user = await db.query.users.findFirst({
       where: (users, { eq }) => eq(users.email, email),
@@ -163,7 +163,7 @@ export const login = async (req, res) => {
       });
     }
 
-    console.log(user),"  pppppppppppppppppppppppp";
+    //console.log(user),"  pppppppppppppppppppppppp";
 
     const validPassword = await bcrypt.compare(password, user.passwordHash);
 

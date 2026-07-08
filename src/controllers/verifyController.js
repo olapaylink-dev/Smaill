@@ -8,7 +8,7 @@ import { users } from "../db/schema.ts";
 
 export const verify = async (req, res) => {
   try {
-    console.log(req.body,"  =====================");
+    //console.log(req.body,"  =====================");
     const { verificationCode, ipAddress, latitude, longitude, deviceInfo } = req.body;
     if (!verificationCode) {
         return res.status(400).json({
