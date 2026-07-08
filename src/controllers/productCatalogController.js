@@ -3,6 +3,13 @@ import { productCatalog } from "../db/schema/product_catalog.ts";
 import { and, eq } from "drizzle-orm";
 import { generateEAN13 } from "../utils/barcode.js";
 import { organizations } from "../db/schema/organizations.ts";
+import { db } from "../db/index.js";
+import { productItems } from "../db/schema/product_items.js";
+
+import {
+  eq,
+  sql,
+} from "drizzle-orm";
 
 export const createProduct = async (req, res) => {
   try {
@@ -172,3 +179,135 @@ export async function getMyProducts(req, res) {
     });
   }
 }
+
+
+export const getOrganizationProducts = async (
+  req,
+  res,
+) => {
+  try {
+    const { organizationId } = req.params;
+
+    //-----------------------------------------
+    // Validate
+    //-----------------------------------------
+
+    if (!organizationId) {
+      return res.status(400).json({
+        message: "Organization ID is required.",
+      });
+    }
+
+    //-----------------------------------------
+    // Check organization exists
+    //-----------------------------------------
+
+    const organization = await db.query.organizations.findFirst({
+      where: eq(
+        organizations.id,
+        organizationId,
+      ),
+    });
+
+    if (!organization) {
+      return res.status(404).json({
+        message: "Organization not found.",
+      });
+    }
+
+    //-----------------------------------------
+    // Load Products
+    //-----------------------------------------
+
+    const products = await db
+      .select({
+        id: productCatalog.id,
+
+        organizationId:
+            productCatalog.organizationId,
+
+        createdBy:
+            productCatalog.createdBy,
+
+        name:
+            productCatalog.name,
+
+        description:
+            productCatalog.description,
+
+        brand:
+            productCatalog.brand,
+
+        sku:
+            productCatalog.sku,
+
+        category:
+            productCatalog.category,
+
+        imageUrl:
+            productCatalog.imageUrl,
+
+        unit:
+            productCatalog.unit,
+
+        weight:
+            productCatalog.weight,
+
+        barcode:
+            productCatalog.barcode,
+
+        status:
+            productCatalog.status,
+
+        createdAt:
+            productCatalog.createdAt,
+
+        updatedAt:
+            productCatalog.updatedAt,
+
+        //-------------------------------------
+        // Number of generated items
+        //-------------------------------------
+
+        totalItems:
+            sql`COUNT(${productItems.id})`,
+
+        //-------------------------------------
+        // Total scans
+        //-------------------------------------
+
+        totalScans:
+            sql`COALESCE(SUM(${productItems.totalScans}),0)`,
+      })
+      .from(productCatalog)
+      .leftJoin(
+        productItems,
+        eq(
+          productCatalog.id,
+          productItems.productId,
+        ),
+      )
+      .where(
+        eq(
+          productCatalog.organizationId,
+          organizationId,
+        ),
+      )
+      .groupBy(productCatalog.id)
+      .orderBy(productCatalog.createdAt);
+
+    return res.status(200).json({
+      message:
+          "Products loaded successfully.",
+
+      data: products,
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      message:
+          "Unable to load products.",
+    });
+  }
+};
