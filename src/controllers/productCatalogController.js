@@ -213,6 +213,7 @@ export const getOrganizationProducts = async (
     // Load Products
     //-----------------------------------------
 
+    console.log("33333333333333333333333");
     const products = await db
       .select({
         id: productCatalog.id,
@@ -289,6 +290,8 @@ export const getOrganizationProducts = async (
       )
       .groupBy(productCatalog.id)
       .orderBy(productCatalog.createdAt);
+
+      console.log("44444444444444444444444");
 
     return res.status(200).json({
       message:
