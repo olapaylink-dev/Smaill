@@ -244,6 +244,8 @@ export const getProductItems = async (
       search = "",
     } = req.query;
 
+    console.log("11111111",req.query);
+
     if (!productId) {
       return res.status(400).json({
         success: false,
@@ -279,7 +281,7 @@ export const getProductItems = async (
     //---------------------------------------
     // Query
     //---------------------------------------
-
+console.log("222222");
     const items = await db
       .select({
         id: productItems.id,
@@ -325,13 +327,15 @@ export const getProductItems = async (
     // Total Count
     //---------------------------------------
 
+    console.log("333333");
+
     const [{ count }] = await db
       .select({
         count: sql`count(*)`,
       })
       .from(productItems)
       .where(whereClause);
-
+console.log("44444444");
     return res.json({
       success: true,
       data: items,
