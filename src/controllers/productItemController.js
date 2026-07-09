@@ -90,6 +90,147 @@ export const createProductItem = async (req, res) => {
   }
 };
 
+// export const getProductItems = async (
+
+//   req,
+//   res,
+// ) => {
+//   try {
+//     const {
+//       productId,
+//       page = 1,
+//       limit = 20,
+//       search = "",
+//     } = req.query;
+
+//     if (!productId) {
+//       return res.status(400).json({
+//         message: "productId is required.",
+//       });
+//     }
+
+//     const offset =
+//       (Number(page) - 1) * Number(limit);
+
+//     //-----------------------------------------
+//     // Build WHERE clause
+//     //-----------------------------------------
+
+//     console.log(req.query);
+//     console.log("=========================")
+
+//     const conditions = [
+//       eq(productItems.productId, productId),
+//     ];
+
+//     if (search.trim() !== "") {
+//       conditions.push(
+//         ilike(
+//           productItems.serialNumber,
+//           `%${search}%`,
+//         ),
+//       );
+//     }
+
+//     //-----------------------------------------
+//     // Query
+//     //-----------------------------------------
+
+//     const items = await db
+//       .select({
+//         id: productItems.id,
+
+//         serialNumber:
+//           productItems.serialNumber,
+
+//         barcode: productItems.barcode,
+
+//         verificationCode:
+//           productItems.verificationCode,
+
+//         batchNumber:
+//           productItems.batchNumber,
+
+//         manufacturedAt:
+//           productItems.manufacturedAt,
+
+//         expiresAt:
+//           productItems.expiresAt,
+
+//         firstActivatedAt:
+//           productItems.firstActivatedAt,
+
+//         status: productItems.status,
+
+//         totalScans:
+//           productItems.totalScans,
+
+//         hasBeenTransferred:
+//           productItems.hasBeenTransferred,
+
+//         createdAt:
+//           productItems.createdAt,
+
+//         productName:
+//           productCatalog.name,
+
+//         imageUrl:
+//           productCatalog.imageUrl,
+//       })
+//       .from(productItems)
+//       .leftJoin(
+//         productCatalog,
+//         eq(
+//           productItems.productId,
+//           productCatalog.id,
+//         ),
+//       )
+//       .where(and(...conditions))
+//       .orderBy(
+//         desc(productItems.createdAt),
+//       )
+//       .limit(Number(limit))
+//       .offset(offset);
+
+//     //-----------------------------------------
+//     // Total count
+//     //-----------------------------------------
+
+//     const [{ count }] = await db
+//       .select({
+//         count: sql`count(*)`,
+//       })
+//       .from(productItems)
+//       .where(and(...conditions));
+
+//     return res.status(200).json({
+//       message:
+//         "Product items loaded successfully.",
+
+//       data: items,
+
+//       pagination: {
+//         page: Number(page),
+
+//         limit: Number(limit),
+
+//         total: Number(count),
+
+//         totalPages: Math.ceil(
+//           Number(count) / Number(limit),
+//         ),
+//       },
+//     });
+//   } catch (error) {
+//     console.error(error);
+
+//     return res.status(500).json({
+//       message:
+//         "Unable to fetch product items.",
+//     });
+//   }
+// };
+
 export const getProductItems = async (
   req,
   res,
@@ -104,6 +245,7 @@ export const getProductItems = async (
 
     if (!productId) {
       return res.status(400).json({
+        success: false,
         message: "productId is required.",
       });
     }
@@ -111,110 +253,91 @@ export const getProductItems = async (
     const offset =
       (Number(page) - 1) * Number(limit);
 
-    //-----------------------------------------
-    // Build WHERE clause
-    //-----------------------------------------
+    //---------------------------------------
+    // Build where clause
+    //---------------------------------------
 
-    console.log(req.query);
-    console.log("=========================")
+    let whereClause = eq(
+      productItems.productId,
+      productId,
+    );
 
-    const conditions = [
-      eq(productItems.productId, productId),
-    ];
-
-    if (search.trim() !== "") {
-      conditions.push(
-        ilike(
-          productItems.serialNumber,
-          `%${search}%`,
-        ),
+    if (search.trim()) {
+      whereClause = and(
+        whereClause,
+        sql`(
+            ${productItems.serialNumber} ILIKE ${`%${search}%`}
+            OR
+            ${productItems.batchNumber} ILIKE ${`%${search}%`}
+            OR
+            ${productItems.barcode} ILIKE ${`%${search}%`}
+        )`,
       );
     }
 
-    //-----------------------------------------
+    //---------------------------------------
     // Query
-    //-----------------------------------------
+    //---------------------------------------
 
     const items = await db
       .select({
         id: productItems.id,
-
+        productId: productItems.productId,
         serialNumber:
           productItems.serialNumber,
-
-        barcode: productItems.barcode,
-
         verificationCode:
           productItems.verificationCode,
-
+        barcode: productItems.barcode,
         batchNumber:
           productItems.batchNumber,
-
+        currentOwnerId:
+          productItems.currentOwnerId,
+        currentOwnerName: users.fullName,
+        status: productItems.status,
         manufacturedAt:
           productItems.manufacturedAt,
-
         expiresAt:
           productItems.expiresAt,
-
-        firstActivatedAt:
-          productItems.firstActivatedAt,
-
-        status: productItems.status,
-
-        totalScans:
-          productItems.totalScans,
-
-        hasBeenTransferred:
-          productItems.hasBeenTransferred,
-
         createdAt:
           productItems.createdAt,
-
-        productName:
-          productCatalog.name,
-
-        imageUrl:
-          productCatalog.imageUrl,
+        updatedAt:
+          productItems.updatedAt,
+        totalScans:
+          productItems.totalScans,
       })
       .from(productItems)
       .leftJoin(
-        productCatalog,
+        users,
         eq(
-          productItems.productId,
-          productCatalog.id,
+          productItems.currentOwnerId,
+          users.id,
         ),
       )
-      .where(and(...conditions))
+      .where(whereClause)
       .orderBy(
         desc(productItems.createdAt),
       )
       .limit(Number(limit))
       .offset(offset);
 
-    //-----------------------------------------
-    // Total count
-    //-----------------------------------------
+    //---------------------------------------
+    // Total Count
+    //---------------------------------------
 
     const [{ count }] = await db
       .select({
         count: sql`count(*)`,
       })
       .from(productItems)
-      .where(and(...conditions));
+      .where(whereClause);
 
-    return res.status(200).json({
-      message:
-        "Product items loaded successfully.",
-
+    return res.json({
+      success: true,
       data: items,
-
       pagination: {
         page: Number(page),
-
         limit: Number(limit),
-
         total: Number(count),
-
         totalPages: Math.ceil(
           Number(count) / Number(limit),
         ),
@@ -224,8 +347,9 @@ export const getProductItems = async (
     console.error(error);
 
     return res.status(500).json({
+      success: false,
       message:
-        "Unable to fetch product items.",
+        "Unable to load product items.",
     });
   }
 };
