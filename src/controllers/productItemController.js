@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db } from "../db/index.js";
+import { db, users } from "../db/schema/users.ts";
 import { productItems } from "../db/schema/product_items.ts";
 import { productCatalog } from "../db/schema/product_catalog.ts";
 import { generateEAN13 } from "../utils/barcode.js";
