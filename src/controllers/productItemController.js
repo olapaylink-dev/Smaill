@@ -295,7 +295,7 @@ console.log("222222");
           productItems.batchNumber,
         currentOwnerId:
           productItems.currentOwnerId,
-        currentOwnerName: users.fullName,
+       // currentOwnerName: users.fullName,
         status: productItems.status,
         manufacturedAt:
           productItems.manufacturedAt,
