@@ -118,6 +118,12 @@ export async function getMyOrganizations(req, res) {
 export const getOrganizationEmployees = async (
   organizationId,
 ) => {
+
+  console.log(organizations.id)
+  console.log(organizations.userId)
+  console.log(organizations.roleId)
+  console.log(organizations.id)
+  console.log(users.id)
   const members = await db
     .select({
       id: organizationMembers.id,
