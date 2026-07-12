@@ -138,32 +138,32 @@ export const getOrganizationEmployees = async (
       userId:
           organizationMembers.userId,
 
-      roleId:
-          organizationMembers.roleId,
+      // roleId:
+      //     organizationMembers.roleId,
 
-      status:
-          organizationMembers.status,
+      // status:
+      //     organizationMembers.status,
 
-      joinedAt:
-          organizationMembers.joinedAt,
+      // joinedAt:
+      //     organizationMembers.joinedAt,
 
-      //-----------------------------------
-      // User
-      //-----------------------------------
+      // //-----------------------------------
+      // // User
+      // //-----------------------------------
 
-      fullName: users.fullName,
+      // fullName: users.fullName,
 
-      email: users.email,
+      // email: users.email,
 
-      phoneNumber: users.phoneNumber,
+      // phoneNumber: users.phoneNumber,
 
-      profileImage: users.profileImage,
+      // profileImage: users.profileImage,
 
-      //-----------------------------------
-      // Role
-      //-----------------------------------
+      // //-----------------------------------
+      // // Role
+      // //-----------------------------------
 
-      roleName: roles.name,
+      // roleName: roles.name,
     })
 
     .from(organizationMembers)
@@ -217,7 +217,7 @@ export const getEmployees = async (
         organizationId,
       );
 
-    console.log(employees,"   555555555555555");
+    // console.log(employees,"   555555555555555");
 
     return res.json({
       success: true,
