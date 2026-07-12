@@ -193,14 +193,19 @@ export const getEmployees = async (
   req,
   res,
 ) => {
+
+  console.log("11111111111111111");
   try {
     const { organizationId } =
       req.params;
-
+  console.log("2222222222222",organizationId);
+  
     const employees =
       await getOrganizationEmployees(
         organizationId,
       );
+
+    console.log(employees);
 
     return res.json({
       success: true,
