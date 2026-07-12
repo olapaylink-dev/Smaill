@@ -151,19 +151,21 @@ export const getOrganizationEmployees = async (
       // User
       //-----------------------------------
 
-      // fullName: users.fullName,
+      firstName: users.firstName,
 
-      // email: users.email,
+      lastName: users.lastName,
 
-      // phoneNumber: users.phoneNumber,
+      email: users.email,
 
-      // profileImage: users.profileImage,
+      phoneNumber: users.phoneNumber,
 
-      // //-----------------------------------
-      // // Role
-      // //-----------------------------------
+      avatar: users.avatar,
 
-      // roleName: roles.name,
+      //-----------------------------------
+      // Role
+      //-----------------------------------
+
+      roleName: roles.name,
     })
 
     .from(organizationMembers)
@@ -191,9 +193,9 @@ export const getOrganizationEmployees = async (
       ),
     )
 
-    // .orderBy(
-    //   asc(users.fullName),
-    // );
+    .orderBy(
+      asc(users.fullName),
+    );
 
     console.log("3333333333333333")
 
