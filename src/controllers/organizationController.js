@@ -194,7 +194,7 @@ export const getOrganizationEmployees = async (
     )
 
     .orderBy(
-      asc(users.fullName),
+      asc(users.firstName),
     );
 
     console.log("3333333333333333")
