@@ -185,6 +185,8 @@ export const getOrganizationEmployees = async (
       asc(users.fullName),
     );
 
+    console.log("3333333333333333")
+
   return members;
 };
 
@@ -199,13 +201,13 @@ export const getEmployees = async (
     const { organizationId } =
       req.params;
   console.log("2222222222222",organizationId);
-  
+
     const employees =
       await getOrganizationEmployees(
         organizationId,
       );
 
-    console.log(employees);
+    console.log(employees,"   555555555555555");
 
     return res.json({
       success: true,
