@@ -19,7 +19,7 @@ router.get(
 );
 
 router.get(
-  "/organizations/:organizationId/employees",
+  "/:organizationId/employees",
   authenticate,
   getEmployees,
 );
