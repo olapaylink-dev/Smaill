@@ -2,13 +2,17 @@ import { eq,asc } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { organizations } from "../db/schema/organizations.ts";
 
+import {
+  organizationMembers
+} from "../db/schema/organization_members.ts";
 
 import {
-  organizationMembers,
-  users,
-  roles,
-} from "../db/schema.ts";
+  users
+} from "../db/schema/users.ts";
 
+import {
+  roles
+} from "../db/schema/roles.ts";
 
 export async function createOrganization(req, res) {
   try {
