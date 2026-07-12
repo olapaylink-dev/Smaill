@@ -157,7 +157,7 @@ export const getOrganizationEmployees = async (
 
       email: users.email,
 
-      phoneNumber: users.phoneNumber,
+      phone: users.phone,
 
       avatar: users.avatar,
 
