@@ -151,13 +151,13 @@ export const getOrganizationEmployees = async (
       // User
       //-----------------------------------
 
-      fullName: users.fullName,
+      // fullName: users.fullName,
 
-      email: users.email,
+      // email: users.email,
 
-      phoneNumber: users.phoneNumber,
+      // phoneNumber: users.phoneNumber,
 
-      profileImage: users.profileImage,
+      // profileImage: users.profileImage,
 
       // //-----------------------------------
       // // Role
