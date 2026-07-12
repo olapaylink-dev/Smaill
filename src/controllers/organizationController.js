@@ -1,6 +1,14 @@
-import { eq } from "drizzle-orm";
+import { eq,asc } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { organizations } from "../db/schema/organizations.ts";
+
+
+import {
+  organizationMembers,
+  users,
+  roles,
+} from "../db/schema.ts";
+
 
 export async function createOrganization(req, res) {
   try {
@@ -105,3 +113,105 @@ export async function getMyOrganizations(req, res) {
     data: organizatns,
   });
 }
+
+
+export const getOrganizationEmployees = async (
+  organizationId,
+) => {
+  const members = await db
+    .select({
+      id: organizationMembers.id,
+
+      organizationId:
+          organizationMembers.organizationId,
+
+      userId:
+          organizationMembers.userId,
+
+      roleId:
+          organizationMembers.roleId,
+
+      status:
+          organizationMembers.status,
+
+      joinedAt:
+          organizationMembers.joinedAt,
+
+      //-----------------------------------
+      // User
+      //-----------------------------------
+
+      fullName: users.fullName,
+
+      email: users.email,
+
+      phoneNumber: users.phoneNumber,
+
+      profileImage: users.profileImage,
+
+      //-----------------------------------
+      // Role
+      //-----------------------------------
+
+      roleName: roles.name,
+    })
+
+    .from(organizationMembers)
+
+    .leftJoin(
+      users,
+      eq(
+        organizationMembers.userId,
+        users.id,
+      ),
+    )
+
+    .leftJoin(
+      roles,
+      eq(
+        organizationMembers.roleId,
+        roles.id,
+      ),
+    )
+
+    .where(
+      eq(
+        organizationMembers.organizationId,
+        organizationId,
+      ),
+    )
+
+    .orderBy(
+      asc(users.fullName),
+    );
+
+  return members;
+};
+
+
+export const getEmployees = async (
+  req,
+  res,
+) => {
+  try {
+    const { organizationId } =
+      req.params;
+
+    const employees =
+      await getOrganizationEmployees(
+        organizationId,
+      );
+
+    return res.json({
+      success: true,
+      employees,
+    });
+  } catch (e) {
+    console.error(e);
+
+    return res.status(500).json({
+      success: false,
+      message: e.message,
+    });
+  }
+};

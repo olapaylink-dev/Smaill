@@ -1,5 +1,5 @@
 import express from "express";
-import { createOrganization } from "../controllers/organizationController.js";
+import { createOrganization, getEmployees } from "../controllers/organizationController.js";
 import { authenticate } from "../middleware/authenticate.js";
 import { getMyOrganizations } from "../controllers/organizationController.js";
 import { getOrganizationProducts } from "../controllers/productCatalogController.js";
@@ -19,9 +19,9 @@ router.get(
 );
 
 router.get(
-  "/:organizationId/products",
+  "/organizations/:organizationId/employees",
   authenticate,
-  getOrganizationProducts,
+  getEmployees,
 );
 
 export default router;
