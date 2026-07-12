@@ -15,6 +15,7 @@ import productItemRoutes from "./src/routes/productItemRoutes.js";
 import productCatalogRoutes from "./src/routes/productCatalogRoutes.js";
 import uploadRoute from "./src/routes/uploadRoute.js";
 import organizationRoute from "./src/routes/organizationRoutes.js";
+import employeeRoutes from "./src/routes/employeeRoutes.js";
 
 dotenv.config();
 
@@ -37,6 +38,7 @@ app.use("/api/product-items", productItemRoutes);
 app.use("/api/products", productCatalogRoutes);
 app.use("/api", uploadRoute);
 app.use("/api/organizations", organizationRoute);
+app.use("/api/employees", employeeRoutes);
 
 const PORT = 3000;
 
