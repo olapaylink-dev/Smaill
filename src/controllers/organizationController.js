@@ -278,6 +278,8 @@ export const createRole = async (req, res) => {
             isDefault,
         } = req.body;
 
+        console.log("aaaaaaa111111",req.body);
+
         if (!organizationId) {
             return res.status(400).json({
                 success: false,
@@ -292,6 +294,7 @@ export const createRole = async (req, res) => {
             });
         }
 
+        console.log("aaaaaaa2222");
         const role = await createOrganizationRole({
             organizationId,
             name: name.trim(),
@@ -300,12 +303,13 @@ export const createRole = async (req, res) => {
             isDefault: isDefault ?? false,
         });
 
+        console.log("aaaaaaa33333");
         return res.status(201).json({
             success: true,
             message: "Role created successfully.",
             role,
         });
-
+        console.log("aaaaaaa444444");
     } catch (e) {
 
         console.error(e);

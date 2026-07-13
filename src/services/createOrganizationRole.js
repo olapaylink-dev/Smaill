@@ -21,7 +21,7 @@ export const createOrganizationRole = async ({
     //--------------------------------------------------
     // Check Organization
     //--------------------------------------------------
-
+    console.log("aaaaaaa");
     const organization =
         await db.query.organizations.findFirst({
             where: eq(
