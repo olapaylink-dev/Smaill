@@ -7,6 +7,7 @@ import {
   timestamp,
   unique,
   json,
+  jsonb,
 } from "drizzle-orm/pg-core";
 
 import { organizations } from "./organizations.ts";
@@ -49,10 +50,10 @@ export const roles = pgTable(
      *   "verification.scan"
      * ]
      */
-    permissions: json("permissions")
-      .$type<string[]>()
-      .default([])
-      .notNull(),
+    permissions: jsonb("permissions")
+    .$type<string[]>()
+    .notNull()
+    .default([]),
 
     /**
      * System roles cannot be deleted.

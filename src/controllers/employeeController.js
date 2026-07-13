@@ -16,6 +16,7 @@ import {
     eq,
     and,
 } from "drizzle-orm";
+import { sendInvitationEmail } from "../utils/sendInvitationEmail.js";
 
 export const sendEmployeeInvitation =
 async ({
@@ -25,7 +26,6 @@ async ({
     invitedBy,
 }) => {
 
-    console.log(organizationId,"  000000000000000000000000000");
 
     //----------------------------------------------------
     // Organization
@@ -39,7 +39,6 @@ async ({
             ),
         });
 
-        console.log("11111111111111111111111111");
     if (!organization) {
         throw new Error(
             "Organization not found.",
@@ -49,7 +48,6 @@ async ({
     //----------------------------------------------------
     // Role
     //----------------------------------------------------
-    console.log("2222222222222222222222222");
     const role =
         await db.query.roles.findFirst({
             where: and(
@@ -63,7 +61,6 @@ async ({
                 ),
             ),
         });
-        console.log("33333333333333333333333");
     if (!role) {
         throw new Error(
             "Role not found.",
@@ -73,7 +70,6 @@ async ({
     //----------------------------------------------------
     // User
     //----------------------------------------------------
-    console.log("444444444444444444444444444444");
     const user =
         await db.query.users.findFirst({
             where: eq(
@@ -82,7 +78,6 @@ async ({
             ),
         });
 
-    console.log("555555555555555555555555555");
     if (user) {
 
         const member =
@@ -105,7 +100,6 @@ async ({
             );
         }
     }
-    console.log("666666666666666666666666666");
     //----------------------------------------------------
     // Invitation
     //----------------------------------------------------
@@ -118,7 +112,6 @@ async ({
             Date.now() +
             7 * 24 * 60 * 60 * 1000,
         );
-    console.log("777777777777777777777777777");
     const [invitation] =
         await db.insert(
             employeeInvitations,
@@ -134,19 +127,18 @@ async ({
             })
             .returning();
 
-    console.log("88888888888888888888888888");
     //----------------------------------------------------
     // TODO
     //----------------------------------------------------
 
     // Send Email
 
-    // await sendInvitationEmail({
-    //     email,
-    //     organizationName:
-    //         organization.name,
-    //     token,
-    // });
+    await sendInvitationEmail({
+        email,
+        organizationName:
+            organization.name,
+        token,
+    });
 
     return invitation;
 };
