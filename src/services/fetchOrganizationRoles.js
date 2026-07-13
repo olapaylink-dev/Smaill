@@ -34,8 +34,8 @@ async (organizationId) => {
             isSystem:
                 roles.isSystem,
 
-            isDefault:
-                roles.isDefault,
+            // isDefault:
+            //     roles.isDefault,
 
             createdAt:
                 roles.createdAt,
@@ -75,7 +75,7 @@ async (organizationId) => {
             roles.description,
             roles.permissions,
             roles.isSystem,
-            roles.isDefault,
+            // roles.isDefault,
             roles.createdAt,
             roles.updatedAt,
         )
