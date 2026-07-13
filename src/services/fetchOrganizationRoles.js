@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm";
 
 export const fetchOrganizationRoles =
+
 async (organizationId) => {
 
     const data = await db
@@ -68,23 +69,23 @@ async (organizationId) => {
             ),
         )
 
-        .groupBy(
-            roles.id,
-            roles.organizationId,
-            roles.name,
-            roles.description,
-            roles.permissions,
-            roles.isSystem,
-            // roles.isDefault,
-            roles.createdAt,
-            roles.updatedAt,
-        )
+        // .groupBy(
+        //     roles.id,
+        //     roles.organizationId,
+        //     roles.name,
+        //     roles.description,
+        //     roles.permissions,
+        //     roles.isSystem,
+        //     // roles.isDefault,
+        //     roles.createdAt,
+        //     roles.updatedAt,
+        // )
 
-        .orderBy(
-            desc(
-                roles.createdAt,
-            ),
-        );
+        // .orderBy(
+        //     desc(
+        //         roles.createdAt,
+        //     ),
+        // );
 
     return data;
 };

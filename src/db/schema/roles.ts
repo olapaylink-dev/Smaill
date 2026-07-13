@@ -6,13 +6,17 @@ import {
   boolean,
   timestamp,
   unique,
+  json,
 } from "drizzle-orm/pg-core";
+
 import { organizations } from "./organizations.ts";
 
 export const roles = pgTable(
   "roles",
   {
-    id: uuid("id").defaultRandom().primaryKey(),
+    id: uuid("id")
+      .defaultRandom()
+      .primaryKey(),
 
     organizationId: uuid("organization_id")
       .references(() => organizations.id, {
@@ -20,18 +24,50 @@ export const roles = pgTable(
       })
       .notNull(),
 
-    name: varchar("name", { length: 100 }).notNull(),
+    name: varchar("name", {
+      length: 100,
+    }).notNull(),
 
     description: text("description"),
+
+    /**
+     * Permissions assigned to this role.
+     *
+     * Example:
+     * [
+     *   "organization.view",
+     *   "organization.update",
+     *   "employees.invite",
+     *   "employees.edit",
+     *   "roles.create",
+     *   "roles.update",
+     *   "products.create",
+     *   "products.edit",
+     *   "products.delete",
+     *   "product_items.create",
+     *   "product_items.transfer",
+     *   "verification.scan"
+     * ]
+     */
+    permissions: json("permissions")
+      .$type<string[]>()
+      .default([])
+      .notNull(),
 
     /**
      * System roles cannot be deleted.
      * Examples:
      * Owner
-     * Admin
-     * Manager
+     * Administrator
      */
     isSystem: boolean("is_system")
+      .default(false)
+      .notNull(),
+
+    /**
+     * Default role assigned to newly invited members.
+     */
+    isDefault: boolean("is_default")
       .default(false)
       .notNull(),
 
@@ -52,5 +88,5 @@ export const roles = pgTable(
       table.organizationId,
       table.name,
     ),
-  })
+  }),
 );
