@@ -1,5 +1,5 @@
 import express from "express";
-import { createOrganization, getEmployees } from "../controllers/organizationController.js";
+import { createOrganization, createRole, getEmployees, getOrganizationRoles } from "../controllers/organizationController.js";
 import { authenticate } from "../middleware/authenticate.js";
 import { getMyOrganizations } from "../controllers/organizationController.js";
 import { getOrganizationProducts } from "../controllers/productCatalogController.js";
@@ -23,5 +23,18 @@ router.get(
   authenticate,
   getEmployees,
 );
+
+router.get(
+    "/:organizationId/roles",
+    authenticate,
+    getOrganizationRoles,
+);
+
+router.post(
+    "/roles",
+    authenticate,
+    createRole
+);
+
 
 export default router;

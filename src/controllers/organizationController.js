@@ -13,6 +13,8 @@ import {
 import {
   roles
 } from "../db/schema/roles.ts";
+import { fetchOrganizationRoles } from "../services/fetchOrganizationRoles.js";
+import { createOrganizationRole } from "../services/createOrganizationRole.js";
 
 export async function createOrganization(req, res) {
   try {
@@ -233,4 +235,85 @@ export const getEmployees = async (
       message: e.message,
     });
   }
+};
+
+
+export const getOrganizationRoles =
+async (req, res) => {
+
+    try {
+
+        const { organizationId } =
+            req.params;
+
+        const roles =
+            await fetchOrganizationRoles(
+                organizationId,
+            );
+
+        return res.json({
+            success: true,
+            roles,
+        });
+
+    } catch (e) {
+
+        console.error(e);
+
+        return res.status(500).json({
+            success: false,
+            message: e.message,
+        });
+    }
+};
+
+export const createRole = async (req, res) => {
+    try {
+
+        const {
+            organizationId,
+            name,
+            description,
+            permissions,
+            isDefault,
+        } = req.body;
+
+        if (!organizationId) {
+            return res.status(400).json({
+                success: false,
+                message: "Organization is required.",
+            });
+        }
+
+        if (!name?.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Role name is required.",
+            });
+        }
+
+        const role = await createOrganizationRole({
+            organizationId,
+            name: name.trim(),
+            description: description?.trim() ?? "",
+            permissions: permissions ?? [],
+            isDefault: isDefault ?? false,
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Role created successfully.",
+            role,
+        });
+
+    } catch (e) {
+
+        console.error(e);
+
+        return res.status(500).json({
+            success: false,
+            message: e.message,
+        });
+
+    }
 };
