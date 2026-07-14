@@ -14,6 +14,8 @@ export const sendInvitationEmail = async ({
     const inviteUrl =
         `${process.env.APP_URL}/accept-invitation?token=${token}`;
 
+        console.log(email,organizationName,token,"++++++++++++++++++++");
+
     const { data, error } =
         await resend.emails.send({
 
@@ -165,3 +167,33 @@ you can safely ignore this email.
 
     return data;
 };
+
+
+
+
+
+export async function sendPasswordResetLink(email,resetLink) {
+
+   try {
+    const dat = 
+      {
+      from: 'Shindeeg <onboarding@resend.dev>',
+      to: [email],
+      subject: "Reset your password",
+      react: ResetPasswordTemplate({ resetLink }),
+    }
+
+    console.log(dat,"  mmmmmmmmmmmmmmmmmmmmmmmmmZZZ")
+    
+    const { data, error } = await resend.emails.send(dat);
+    if (error) {
+      return Response.json({ error }, { status: 500 });
+    }
+
+    return Response.json(data);
+  } catch (error) {
+    //console.lo(error,"   eeeeeeeeeerrrrrrrrrrooooooooorrrrrrrr")
+    return Response.json({ error }, { status: 500 });
+  }
+
+}
