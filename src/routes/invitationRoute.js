@@ -1,0 +1,32 @@
+
+import express from "express";
+
+import {
+    inviteEmployee,
+} from "../controllers/employeeController.js";
+
+import { authenticate } from "../middleware/authenticate.js";
+import { getInvitation } from "../controllers/invitationController.js";
+
+const router = express.Router();
+
+// router.post(
+//     "/invite",
+//     authenticate,
+//     inviteEmployee,
+// );
+
+router.get(
+    "/:token",
+    getInvitation,
+);
+
+export default router;
+
+
+
+
+
+
+
+

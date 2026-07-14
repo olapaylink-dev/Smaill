@@ -16,6 +16,7 @@ import productCatalogRoutes from "./src/routes/productCatalogRoutes.js";
 import uploadRoute from "./src/routes/uploadRoute.js";
 import organizationRoute from "./src/routes/organizationRoutes.js";
 import employeeRoutes from "./src/routes/employeeRoutes.js";
+import invitationRoutes from "./src/routes/invitationRoute.js";
 
 dotenv.config();
 
@@ -39,12 +40,28 @@ app.use("/api/products", productCatalogRoutes);
 app.use("/api", uploadRoute);
 app.use("/api/organizations", organizationRoute);
 app.use("/api/employees", employeeRoutes);
+app.use("/api/invitations", invitationRoutes)
 
 const PORT = 3000;
 
 app.get("/", (req, res) => {
     res.send("Hello, Express!");
 });
+
+app.get(
+    "/accept-invitation",
+    (req, res) => {
+
+        res.sendFile(
+            path.join(
+                process.cwd(),
+                "public",
+                "accept-invitation.html",
+            ),
+        );
+
+    },
+);
 
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
