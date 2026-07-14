@@ -120,7 +120,7 @@ export const createProduct = async (req, res) => {
 
   } catch (error) {
 
-    console.error(error);
+   // console.error(error);
 
     return res.status(500).json({
 
@@ -165,7 +165,7 @@ export async function getMyProducts(req, res) {
       data: products,
     });
   } catch (err) {
-    console.error(err);
+   // console.error(err);
 
     return res.status(500).json({
       success: false,
@@ -213,7 +213,7 @@ export const getOrganizationProducts = async (
     // Load Products
     //-----------------------------------------
 
-    console.log("33333333333333333333333");
+   // console.log("33333333333333333333333");
     const products = await db
       .select({
         id: productCatalog.id,
@@ -291,7 +291,7 @@ export const getOrganizationProducts = async (
       .groupBy(productCatalog.id)
       .orderBy(productCatalog.createdAt);
 
-      console.log("44444444444444444444444");
+     // console.log("44444444444444444444444");
 
     return res.status(200).json({
       message:
@@ -300,7 +300,7 @@ export const getOrganizationProducts = async (
       data: products,
     });
   } catch (error) {
-    console.error(error);
+   // console.error(error);
 
     return res.status(500).json({
       message:

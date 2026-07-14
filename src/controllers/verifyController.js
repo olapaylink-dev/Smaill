@@ -100,7 +100,7 @@ export const verify = async (req, res) => {
     });
 
   } catch (err) {
-    console.error(err);
+   // console.error(err);
 
     res.status(500).json({
       error: "Something went wrong",

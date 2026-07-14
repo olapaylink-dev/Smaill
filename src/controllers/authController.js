@@ -83,7 +83,7 @@ export const signup = async (req, res) => {
     // });
 
   } catch (err) {
-    console.error(err);
+   // console.error(err);
 
     return res.status(500).json({
       success: false,
@@ -190,7 +190,7 @@ export const login = async (req, res) => {
       token,
     });
   } catch (err) {
-    console.error(err);
+   // console.error(err);
 
     res.status(500).json({
       error: "Something went wrong",

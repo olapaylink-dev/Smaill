@@ -14,7 +14,7 @@ export const sendInvitationEmail = async ({
     const inviteUrl =
         `${process.env.APP_URL}/accept-invitation?token=${token}`;
 
-        console.log(email,organizationName,token,"++++++++++++++++++++");
+       console.log(email,organizationName,token,"++++++++++++++++++++");
 
     const { data, error } =
         await resend.emails.send({
@@ -158,10 +158,10 @@ you can safely ignore this email.
 `,
         });
 
-        console.log("Email sent --------------");
+       console.log("Email sent --------------", data);
 
     if (error) {
-        console.error(error);
+       // console.error(error);
         throw new Error(
             "Unable to send invitation email.",
         );
@@ -185,7 +185,7 @@ export async function sendPasswordResetLink(email,resetLink) {
       react: ResetPasswordTemplate({ resetLink }),
     }
 
-    console.log(dat,"  mmmmmmmmmmmmmmmmmmmmmmmmmZZZ")
+   // console.log(dat,"  mmmmmmmmmmmmmmmmmmmmmmmmmZZZ")
     
     const { data, error } = await resend.emails.send(dat);
     if (error) {

@@ -37,7 +37,7 @@ router.post("/upload", upload.single("image"), async (req, res) => {
       publicId: result.public_id,
     });
   } catch (err) {
-    console.error(err);
+   // console.error(err);
 
     res.status(500).json({
       success: false,

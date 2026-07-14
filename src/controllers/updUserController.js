@@ -40,7 +40,7 @@ export const saveHomeArea = async (
       message: "Home area saved successfully",
     });
   } catch (error) {
-    console.error(error);
+   // console.error(error);
 
     return res.status(500).json({
       success: false,
@@ -73,7 +73,7 @@ export const saveLightOn = async (
       message: "Light on saved successfully",
     });
   } catch (error) {
-    console.error(error);
+   // console.error(error);
 
     return res.status(500).json({
       success: false,
@@ -121,7 +121,7 @@ export const checkLightOn = async (
       message: "Light on saved successfully",
     });
   } catch (error) {
-    console.error(error);
+   // console.error(error);
 
     return res.status(500).json({
       success: false,

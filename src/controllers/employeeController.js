@@ -186,7 +186,7 @@ export const inviteEmployee = async (
 
     } catch (e) {
 
-        console.error(e);
+       // console.error(e);
 
         return res.status(500).json({
             success: false,

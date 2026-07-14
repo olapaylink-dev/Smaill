@@ -94,7 +94,7 @@ export async function createOrganization(req, res) {
     });
 
   } catch (error) {
-    console.error(error);
+   // console.error(error);
 
     return res.status(500).json({
       success: false,
@@ -125,11 +125,11 @@ export const getOrganizationEmployees = async (
   organizationId,
 ) => {
 
-  console.log(organizations.id)
-  console.log(organizations.userId)
-  console.log(organizations.roleId)
-  console.log(organizations.id)
-  console.log(users.id)
+  // console.log(organizations.id)
+  // console.log(organizations.userId)
+  // console.log(organizations.roleId)
+  // console.log(organizations.id)
+  // console.log(users.id)
   const members = await db
     .select({
       id: organizationMembers.id,
@@ -199,7 +199,7 @@ export const getOrganizationEmployees = async (
       asc(users.firstName),
     );
 
-    console.log("3333333333333333")
+    //console.log("3333333333333333")
 
   return members;
 };
@@ -210,11 +210,11 @@ export const getEmployees = async (
   res,
 ) => {
 
-  console.log("11111111111111111");
+ // console.log("11111111111111111");
   try {
     const { organizationId } =
       req.params;
-  console.log("2222222222222",organizationId);
+ // console.log("2222222222222",organizationId);
 
     const employees =
       await getOrganizationEmployees(
@@ -228,7 +228,7 @@ export const getEmployees = async (
       employees,
     });
   } catch (e) {
-    console.error(e);
+   // console.error(e);
 
     return res.status(500).json({
       success: false,
@@ -258,7 +258,7 @@ async (req, res) => {
 
     } catch (e) {
 
-        console.error(e);
+       // console.error(e);
 
         return res.status(500).json({
             success: false,
@@ -278,7 +278,7 @@ export const createRole = async (req, res) => {
             isDefault,
         } = req.body;
 
-        console.log("aaaaaaa111111",req.body);
+       // console.log("aaaaaaa111111",req.body);
 
         if (!organizationId) {
             return res.status(400).json({
@@ -294,7 +294,7 @@ export const createRole = async (req, res) => {
             });
         }
 
-        console.log("aaaaaaa2222");
+       // console.log("aaaaaaa2222");
         const role = await createOrganizationRole({
             organizationId,
             name: name.trim(),
@@ -303,16 +303,16 @@ export const createRole = async (req, res) => {
             isDefault: isDefault ?? false,
         });
 
-        console.log("aaaaaaa33333");
+        //console.log("aaaaaaa33333");
         return res.status(201).json({
             success: true,
             message: "Role created successfully.",
             role,
         });
-        console.log("aaaaaaa444444");
+        //console.log("aaaaaaa444444");
     } catch (e) {
 
-        console.error(e);
+       // console.error(e);
 
         return res.status(500).json({
             success: false,
