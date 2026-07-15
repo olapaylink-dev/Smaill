@@ -146,7 +146,7 @@ export const acceptEmployeeInvitation =
                     invitation.roleId,
 
                 status:
-                    "active",
+                    "ACTIVE",
 
                 joinedAt:
                     new Date(),
@@ -164,7 +164,7 @@ export const acceptEmployeeInvitation =
             )
             .set({
 
-                status: "accepted",
+                status: "ACCEPTED",
 
                 acceptedAt:
                     new Date(),
