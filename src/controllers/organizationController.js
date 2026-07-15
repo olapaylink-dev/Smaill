@@ -364,10 +364,13 @@ export const getEmployees = async (
 
     // console.log(employees,"   555555555555555");
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       employees,
     });
+
+
+    
   } catch (e) {
    // console.error(e);
 
