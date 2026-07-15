@@ -104,7 +104,10 @@ export async function createOrganization(req, res) {
   }
 }
 
+
 export async function getMyOrganizations(req, res) {
+
+  const result = [];
   const organizatns = await db.query.organizations.findMany({
     where: eq(
       organizations.ownerId,
@@ -112,109 +115,118 @@ export async function getMyOrganizations(req, res) {
     ),
   });
 
-  //console.log(organizatns,"   oooooooooooooooooooooooo");
+  result = [...organizations];
+
+  const membersOrganization = getMemberOrganizations(req.user.id);
+
+  if(membersOrganization.length > 0){
+    result = [...membersOrganization];
+  }
 
   res.json({
     success: true,
-    data: organizatns,
+    data: result,
   });
+
 }
 
 
+export const getMyOrganizationsService = async (
+    userId,
+) => {
 
-// export const getMyOrganizationsService = async (
-//     userId,
-// ) => {
+    const result = await db
+        .select({
 
-//     const result = await db
-//         .select({
+            organizationId: organizations.id,
 
-//             organizationId: organizations.id,
+            name: organizations.name,
 
-//             name: organizations.name,
+            logo: organizations.logo,
 
-//             logo: organizations.logo,
+            description: organizations.description,
 
-//             description: organizations.description,
+            country: organizations.country,
 
-//             country: organizations.country,
+            state: organizations.state,
 
-//             state: organizations.state,
+            city: organizations.city,
 
-//             city: organizations.city,
+            memberStatus:
+                organizationMembers.status,
 
-//             memberStatus:
-//                 organizationMembers.status,
+            joinedAt:
+                organizationMembers.joinedAt,
 
-//             joinedAt:
-//                 organizationMembers.joinedAt,
+            roleId: roles.id,
 
-//             roleId: roles.id,
+            roleName: roles.name,
 
-//             roleName: roles.name,
+            permissions:
+                roles.permissions,
 
-//             permissions:
-//                 roles.permissions,
+            isSystem:
+                roles.isSystem,
 
-//             isSystem:
-//                 roles.isSystem,
+        })
 
-//         })
+        .from(organizationMembers)
 
-//         .from(organizationMembers)
+        .innerJoin(
+            organizations,
+            eq(
+                organizationMembers.organizationId,
+                organizations.id,
+            ),
+        )
 
-//         .innerJoin(
-//             organizations,
-//             eq(
-//                 organizationMembers.organizationId,
-//                 organizations.id,
-//             ),
-//         )
+        .leftJoin(
+            roles,
+            eq(
+                organizationMembers.roleId,
+                roles.id,
+            ),
+        )
 
-//         .leftJoin(
-//             roles,
-//             eq(
-//                 organizationMembers.roleId,
-//                 roles.id,
-//             ),
-//         )
+        .where(
+            eq(
+                organizationMembers.userId,
+                userId,
+            ),
+        );
 
-//         .where(
-//             eq(
-//                 organizationMembers.userId,
-//                 userId,
-//             ),
-//         );
+        console.log(result,"  ==============");
 
-//     return result;
-// };
+    return result;
+};
 
 
-// export const getMyOrganizations = async (req,res,) => {
-//     try {
+export const getMemberOrganizations = async (userId) => {
+    try {
 
-//         const organizations =
-//             await getMyOrganizationsService(
-//                 req.user.id,
-//             );
+        const organizations =
+            await getMyOrganizationsService(
+                userId
+            );
 
-//         return res.json({
-//             success: true,
-//             organizations,
-//         });
+            console.log(organizations,"  aaaaaaaaaaaaaaaaaaaa");
+        return res.json({
+            success: true,
+            organizations,
+        });
 
-//     } catch (e) {
+    } catch (e) {
 
-//         console.error(e);
+        console.error(e);
 
-//         return res.status(500).json({
-//             success: false,
-//             message: e.message,
-//         });
+        return res.status(500).json({
+            success: false,
+            message: e.message,
+        });
 
-//     }
+    }
 
-// };
+};
 
 
 export const getOrganizationEmployees = async (
