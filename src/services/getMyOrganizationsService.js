@@ -1,4 +1,4 @@
-
+import { db } from "../db/index.js";
 
 export const getMyOrganizationsService = async (
     userId,
