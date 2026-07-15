@@ -107,7 +107,7 @@ export async function createOrganization(req, res) {
 
 export async function getMyOrganizations(req, res) {
 
-  const result = [];
+  let result = [];
   const organizatns = await db.query.organizations.findMany({
     where: eq(
       organizations.ownerId,
@@ -115,13 +115,12 @@ export async function getMyOrganizations(req, res) {
     ),
   });
 
-  result = [...organizations];
+  const membersOrganization = await getMemberOrganizations(req.user.id);
 
-  const membersOrganization = getMemberOrganizations(req.user.id);
-
-  if(membersOrganization.length > 0){
-    result = [...membersOrganization];
-  }
+  const result = [
+    ...organizatns,
+    ...membersOrganization
+  ]
 
   res.json({
     success: true,
