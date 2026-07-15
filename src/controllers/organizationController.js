@@ -104,117 +104,117 @@ export async function createOrganization(req, res) {
   }
 }
 
-// export async function getMyOrganizations(req, res) {
-//   const organizatns = await db.query.organizations.findMany({
-//     where: eq(
-//       organizations.ownerId,
-//       req.user.id,
-//     ),
-//   });
+export async function getMyOrganizations(req, res) {
+  const organizatns = await db.query.organizations.findMany({
+    where: eq(
+      organizations.ownerId,
+      req.user.id,
+    ),
+  });
 
-//   //console.log(organizatns,"   oooooooooooooooooooooooo");
+  //console.log(organizatns,"   oooooooooooooooooooooooo");
 
-//   res.json({
-//     success: true,
-//     data: organizatns,
-//   });
-// }
-
-
-
-export const getMyOrganizationsService = async (
-    userId,
-) => {
-
-    const result = await db
-        .select({
-
-            organizationId: organizations.id,
-
-            name: organizations.name,
-
-            logo: organizations.logo,
-
-            description: organizations.description,
-
-            country: organizations.country,
-
-            state: organizations.state,
-
-            city: organizations.city,
-
-            memberStatus:
-                organizationMembers.status,
-
-            joinedAt:
-                organizationMembers.joinedAt,
-
-            roleId: roles.id,
-
-            roleName: roles.name,
-
-            permissions:
-                roles.permissions,
-
-            isSystem:
-                roles.isSystem,
-
-        })
-
-        .from(organizationMembers)
-
-        .innerJoin(
-            organizations,
-            eq(
-                organizationMembers.organizationId,
-                organizations.id,
-            ),
-        )
-
-        .leftJoin(
-            roles,
-            eq(
-                organizationMembers.roleId,
-                roles.id,
-            ),
-        )
-
-        .where(
-            eq(
-                organizationMembers.userId,
-                userId,
-            ),
-        );
-
-    return result;
-};
+  res.json({
+    success: true,
+    data: organizatns,
+  });
+}
 
 
-export const getMyOrganizations = async (req,res,) => {
-    try {
 
-        const organizations =
-            await getMyOrganizationsService(
-                req.user.id,
-            );
+// export const getMyOrganizationsService = async (
+//     userId,
+// ) => {
 
-        return res.json({
-            success: true,
-            organizations,
-        });
+//     const result = await db
+//         .select({
 
-    } catch (e) {
+//             organizationId: organizations.id,
 
-        console.error(e);
+//             name: organizations.name,
 
-        return res.status(500).json({
-            success: false,
-            message: e.message,
-        });
+//             logo: organizations.logo,
 
-    }
+//             description: organizations.description,
 
-};
+//             country: organizations.country,
+
+//             state: organizations.state,
+
+//             city: organizations.city,
+
+//             memberStatus:
+//                 organizationMembers.status,
+
+//             joinedAt:
+//                 organizationMembers.joinedAt,
+
+//             roleId: roles.id,
+
+//             roleName: roles.name,
+
+//             permissions:
+//                 roles.permissions,
+
+//             isSystem:
+//                 roles.isSystem,
+
+//         })
+
+//         .from(organizationMembers)
+
+//         .innerJoin(
+//             organizations,
+//             eq(
+//                 organizationMembers.organizationId,
+//                 organizations.id,
+//             ),
+//         )
+
+//         .leftJoin(
+//             roles,
+//             eq(
+//                 organizationMembers.roleId,
+//                 roles.id,
+//             ),
+//         )
+
+//         .where(
+//             eq(
+//                 organizationMembers.userId,
+//                 userId,
+//             ),
+//         );
+
+//     return result;
+// };
+
+
+// export const getMyOrganizations = async (req,res,) => {
+//     try {
+
+//         const organizations =
+//             await getMyOrganizationsService(
+//                 req.user.id,
+//             );
+
+//         return res.json({
+//             success: true,
+//             organizations,
+//         });
+
+//     } catch (e) {
+
+//         console.error(e);
+
+//         return res.status(500).json({
+//             success: false,
+//             message: e.message,
+//         });
+
+//     }
+
+// };
 
 
 export const getOrganizationEmployees = async (
