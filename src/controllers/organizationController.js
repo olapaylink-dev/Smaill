@@ -309,6 +309,8 @@ export const getOrganizationEmployees = async (
       //-----------------------------------
 
       roleName: roles.name,
+      createdAt:organizationMembers.createdAt,
+      updatedAt:organizationMembers.updatedAt
     })
 
     .from(organizationMembers)
