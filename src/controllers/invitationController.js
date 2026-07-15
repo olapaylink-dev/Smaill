@@ -1,3 +1,4 @@
+import { acceptEmployeeInvitation } from "../services/acceptEmployeeInvitation.js";
 import { getInvitationByToken } from "../services/getInvitationByToken.js";
 
 

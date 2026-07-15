@@ -7,13 +7,13 @@ import { db } from "../db/index.js";
 
 import {
     employeeInvitations,
-} from "../db/schema/employeeInvitations.js";
+} from "../db/schema/employee_invitation.ts";
 
 import {
     organizationMembers,
-} from "../db/schema/organizationMembers.js";
+} from "../db/schema/organization_members.ts";
 
-import { users } from "../db/schema/users.js";
+import { users } from "../db/schema/users.ts";
 
 export const acceptEmployeeInvitation =
     async (

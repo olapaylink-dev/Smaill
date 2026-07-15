@@ -6,7 +6,7 @@ import {
 } from "../controllers/employeeController.js";
 
 import { authenticate } from "../middleware/authenticate.js";
-import { getInvitation } from "../controllers/invitationController.js";
+import { acceptInvitation, getInvitation } from "../controllers/invitationController.js";
 
 const router = express.Router();
 
