@@ -262,125 +262,260 @@ export const getMemberOrganizations = async (userId) => {
 };
 
 
+// export const getOrganizationEmployees = async (
+//   organizationId,
+// ) => {
+
+//   // console.log(organizations.id)
+//   // console.log(organizations.userId)
+//   // console.log(organizations.roleId)
+//   // console.log(organizations.id)
+//   // console.log(users.id)
+//   const members = await db
+//     .select({
+//       id: organizationMembers.id,
+
+//       organizationId:
+//           organizationMembers.organizationId,
+
+//       userId:
+//           organizationMembers.userId,
+
+//       roleId:
+//           organizationMembers.roleId,
+
+//       status:
+//           organizationMembers.status,
+
+//       joinedAt:
+//           organizationMembers.joinedAt,
+
+//       //-----------------------------------
+//       // User
+//       //-----------------------------------
+
+//       firstName: users.firstName,
+
+//       lastName: users.lastName,
+
+//       email: users.email,
+
+//       phone: users.phone,
+
+//       avatar: users.avatar,
+
+//       //-----------------------------------
+//       // Role
+//       //-----------------------------------
+
+//       roleName: roles.name,
+//       createdAt:organizationMembers.createdAt,
+//       updatedAt:organizationMembers.updatedAt
+//     })
+
+//     .from(organizationMembers)
+
+//     .leftJoin(
+//       users,
+//       eq(
+//         organizationMembers.userId,
+//         users.id,
+//       ),
+//     )
+
+//     .leftJoin(
+//       roles,
+//       eq(
+//         organizationMembers.roleId,
+//         roles.id,
+//       ),
+//     )
+
+//     .where(
+//       eq(
+//         organizationMembers.organizationId,
+//         organizationId,
+//       ),
+//     )
+
+//     .orderBy(
+//       asc(users.firstName),
+//     );
+
+//     console.log("3333333333333333    ",members)
+
+//   return members;
+// };
+
+
 export const getOrganizationEmployees = async (
-  organizationId,
+    organizationId,
+    userId,
 ) => {
 
-  // console.log(organizations.id)
-  // console.log(organizations.userId)
-  // console.log(organizations.roleId)
-  // console.log(organizations.id)
-  // console.log(users.id)
-  const members = await db
-    .select({
-      id: organizationMembers.id,
+    //---------------------------------------
+    // Verify organization ownership
+    //---------------------------------------
 
-      organizationId:
-          organizationMembers.organizationId,
+    const organization =
+        await db.query.organizations.findFirst({
+            where: and(
+                eq(
+                    organizations.id,
+                    organizationId,
+                ),
+                eq(
+                    organizations.ownerId,
+                    userId,
+                ),
+            ),
+        });
 
-      userId:
-          organizationMembers.userId,
+    if (!organization) {
+        throw new Error(
+            "You are not the owner of this organization."
+        );
+    }
 
-      roleId:
-          organizationMembers.roleId,
+    //---------------------------------------
+    // Load employees
+    //---------------------------------------
 
-      status:
-          organizationMembers.status,
+    return await db
+        .select({
+            id: organizationMembers.id,
 
-      joinedAt:
-          organizationMembers.joinedAt,
+            organizationId:
+                organizationMembers.organizationId,
 
-      //-----------------------------------
-      // User
-      //-----------------------------------
+            userId:
+                organizationMembers.userId,
 
-      firstName: users.firstName,
+            roleId:
+                organizationMembers.roleId,
 
-      lastName: users.lastName,
+            status:
+                organizationMembers.status,
 
-      email: users.email,
+            joinedAt:
+                organizationMembers.joinedAt,
 
-      phone: users.phone,
+            firstName:
+                users.firstName,
 
-      avatar: users.avatar,
+            lastName:
+                users.lastName,
 
-      //-----------------------------------
-      // Role
-      //-----------------------------------
+            email:
+                users.email,
 
-      roleName: roles.name,
-      createdAt:organizationMembers.createdAt,
-      updatedAt:organizationMembers.updatedAt
-    })
+            phone:
+                users.phone,
 
-    .from(organizationMembers)
+            avatar:
+                users.avatar,
 
-    .leftJoin(
-      users,
-      eq(
-        organizationMembers.userId,
-        users.id,
-      ),
-    )
+            roleName:
+                roles.name,
 
-    .leftJoin(
-      roles,
-      eq(
-        organizationMembers.roleId,
-        roles.id,
-      ),
-    )
+            createdAt:
+                organizationMembers.createdAt,
 
-    .where(
-      eq(
-        organizationMembers.organizationId,
-        organizationId,
-      ),
-    )
-
-    .orderBy(
-      asc(users.firstName),
-    );
-
-    console.log("3333333333333333    ",members)
-
-  return members;
+            updatedAt:
+                organizationMembers.updatedAt,
+        })
+        .from(organizationMembers)
+        .leftJoin(
+            users,
+            eq(
+                organizationMembers.userId,
+                users.id,
+            ),
+        )
+        .leftJoin(
+            roles,
+            eq(
+                organizationMembers.roleId,
+                roles.id,
+            ),
+        )
+        .where(
+            eq(
+                organizationMembers.organizationId,
+                organizationId,
+            ),
+        )
+        .orderBy(
+            asc(users.firstName),
+        );
 };
 
+// export const getEmployees = async (
+//   req,
+//   res,
+// ) => {
 
-export const getEmployees = async (
-  req,
-  res,
-) => {
+//  console.log("11111111111111111");
+//   try {
+//     const { organizationId } =
+//       req.params;
+//  // console.log("2222222222222",organizationId);
 
- console.log("11111111111111111");
-  try {
-    const { organizationId } =
-      req.params;
- // console.log("2222222222222",organizationId);
+//     const employees =
+//       await getOrganizationEmployees(
+//         organizationId,
+//       );
 
-    const employees =
-      await getOrganizationEmployees(
-        organizationId,
-      );
+//     // console.log(employees,"   555555555555555");
 
-    // console.log(employees,"   555555555555555");
-
-    return res.status(200).json({
-      success: true,
-      data:employees,
-    });
+//     return res.status(200).json({
+//       success: true,
+//       data:employees,
+//     });
 
 
     
-  } catch (e) {
-   // console.error(e);
+//   } catch (e) {
+//    // console.error(e);
 
-    return res.status(500).json({
-      success: false,
-      message: e.message,
-    });
-  }
+//     return res.status(500).json({
+//       success: false,
+//       message: e.message,
+//     });
+//   }
+// };
+
+
+export const getEmployees = async (
+    req,
+    res,
+) => {
+
+    try {
+
+        const { organizationId } =
+            req.params;
+
+        const employees =
+            await getOrganizationEmployees(
+                organizationId,
+                req.user.id,
+            );
+
+        return res.status(200).json({
+            success: true,
+            data: employees,
+        });
+
+    } catch (e) {
+
+        return res.status(403).json({
+            success: false,
+            message: e.message,
+        });
+
+    }
+
 };
 
 
