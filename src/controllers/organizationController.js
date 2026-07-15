@@ -134,69 +134,108 @@ export const getMyOrganizationsService = async (
     userId,
 ) => {
 
-    const result = await db
-        .select({
+    // const result = await db
+    //     .select({
 
-            organizationId: organizations.id,
+    //         organizationId: organizations.id,
 
-            name: organizations.name,
+    //         name: organizations.name,
 
-            logo: organizations.logo,
+    //         logo: organizations.logo,
 
-            description: organizations.description,
+    //         description: organizations.description,
 
-            country: organizations.country,
+    //         country: organizations.country,
 
-            state: organizations.state,
+    //         state: organizations.state,
 
-            city: organizations.city,
+    //         city: organizations.city,
 
-            memberStatus:
-                organizationMembers.status,
+    //         memberStatus:
+    //             organizationMembers.status,
 
-            joinedAt:
-                organizationMembers.joinedAt,
+    //         joinedAt:
+    //             organizationMembers.joinedAt,
 
-            roleId: roles.id,
+    //         roleId: roles.id,
 
-            roleName: roles.name,
+    //         roleName: roles.name,
 
-            permissions:
-                roles.permissions,
+    //         permissions:
+    //             roles.permissions,
 
-            isSystem:
-                roles.isSystem,
+    //         isSystem:
+    //             roles.isSystem,
 
-        })
+    //     })
 
-        .from(organizationMembers)
+    //     .from(organizationMembers)
 
-        .innerJoin(
-            organizations,
-            eq(
-                organizationMembers.organizationId,
-                organizations.id,
-            ),
-        )
+    //     .innerJoin(
+    //         organizations,
+    //         eq(
+    //             organizationMembers.organizationId,
+    //             organizations.id,
+    //         ),
+    //     )
 
-        .leftJoin(
-            roles,
-            eq(
-                organizationMembers.roleId,
-                roles.id,
-            ),
-        )
+    //     .leftJoin(
+    //         roles,
+    //         eq(
+    //             organizationMembers.roleId,
+    //             roles.id,
+    //         ),
+    //     )
 
-        .where(
-            eq(
-                organizationMembers.userId,
-                userId,
-            ),
-        );
+    //     .where(
+    //         eq(
+    //             organizationMembers.userId,
+    //             userId,
+    //         ),
+    //     );
 
-        console.log(result,"  ==============");
+    //     console.log(result,"  ==============");
 
-    return result;
+
+
+    const organizationsList = await db
+    .selectDistinct({
+      id: organizations.id,
+      ownerId: organizations.ownerId,
+      name: organizations.name,
+      description: organizations.description,
+      email: organizations.email,
+      phone: organizations.phone,
+      website: organizations.website,
+      logo: organizations.logo,
+      country: organizations.country,
+      state: organizations.state,
+      city: organizations.city,
+      address: organizations.address,
+      createdAt: organizations.createdAt,
+      updatedAt: organizations.updatedAt,
+    })
+    .from(organizations)
+    .innerJoin(
+      organizationMembers,
+      eq(
+        organizations.id,
+        organizationMembers.organizationId,
+      ),
+    )
+    .where(
+      eq(
+        organizationMembers.userId,
+        userId,
+      ),
+    )
+    .limit(100);
+
+
+
+    console.log(organizationsList,"  ssssssssssssssssssssssss");
+
+    return organizationsList;
 };
 
 
