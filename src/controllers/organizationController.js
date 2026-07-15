@@ -15,6 +15,7 @@ import {
 } from "../db/schema/roles.ts";
 import { fetchOrganizationRoles } from "../services/fetchOrganizationRoles.js";
 import { createOrganizationRole } from "../services/createOrganizationRole.js";
+import { getMyOrganizationsService } from "../services/getMyOrganizationsService.js";
 
 export async function createOrganization(req, res) {
   try {
@@ -104,21 +105,47 @@ export async function createOrganization(req, res) {
   }
 }
 
-export async function getMyOrganizations(req, res) {
-  const organizatns = await db.query.organizations.findMany({
-    where: eq(
-      organizations.ownerId,
-      req.user.id,
-    ),
-  });
+// export async function getMyOrganizations(req, res) {
+//   const organizatns = await db.query.organizations.findMany({
+//     where: eq(
+//       organizations.ownerId,
+//       req.user.id,
+//     ),
+//   });
 
-  //console.log(organizatns,"   oooooooooooooooooooooooo");
+//   //console.log(organizatns,"   oooooooooooooooooooooooo");
 
-  res.json({
-    success: true,
-    data: organizatns,
-  });
-}
+//   res.json({
+//     success: true,
+//     data: organizatns,
+//   });
+// }
+
+export const getMyOrganizations = async (req,res,) => {
+    try {
+
+        const organizations =
+            await getMyOrganizationsService(
+                req.user.id,
+            );
+
+        return res.json({
+            success: true,
+            organizations,
+        });
+
+    } catch (e) {
+
+        console.error(e);
+
+        return res.status(500).json({
+            success: false,
+            message: e.message,
+        });
+
+    }
+
+};
 
 
 export const getOrganizationEmployees = async (
