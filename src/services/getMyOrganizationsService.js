@@ -1,4 +1,5 @@
-import { db } from "../db/index.js";
+import { db, organizations } from "../db/index.js";
+import { organizationMembers } from "../db/schema/organization_members.js";
 
 export const getMyOrganizationsService = async (
     userId,
