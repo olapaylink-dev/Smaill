@@ -115,6 +115,8 @@ export async function getMyOrganizations(req, res) {
     ),
   });
 
+  console.log(organizatns,"   ddddddddddddddddddddddddd", typeof(organizatns));
+
   const membersOrganization = await getMemberOrganizations(req.user.id);
 
   // const result = [
@@ -233,7 +235,7 @@ export const getMyOrganizationsService = async (
 
 
 
-    console.log(organizationsList,"  ssssssssssssssssssssssss");
+    console.log(organizationsList,"  ssssssssssssssssssssssss", typeof(organizationsList));
 
     return organizationsList;
 };
