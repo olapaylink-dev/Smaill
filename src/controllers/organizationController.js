@@ -15,6 +15,7 @@ import {
 } from "../db/schema/roles.ts";
 import { fetchOrganizationRoles } from "../services/fetchOrganizationRoles.js";
 import { createOrganizationRole } from "../services/createOrganizationRole.js";
+import { fetchOrganizationProducts } from "../services/fetchOrganizationProducts.js";
 
 export async function createOrganization(req, res) {
   try {
@@ -594,6 +595,39 @@ export const createRole = async (req, res) => {
     } catch (e) {
 
        // console.error(e);
+
+        return res.status(500).json({
+            success: false,
+            message: e.message,
+        });
+
+    }
+};
+
+
+
+export const getOrganizationProducts = async (
+    req,
+    res,
+) => {
+    try {
+
+        const { organizationId } = req.params;
+
+        const products =
+            await fetchOrganizationProducts(
+                organizationId,
+                req.user.id,
+            );
+
+        return res.status(200).json({
+            success: true,
+            data: products,
+        });
+
+    } catch (e) {
+
+        console.error(e);
 
         return res.status(500).json({
             success: false,

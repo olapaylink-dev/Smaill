@@ -36,5 +36,11 @@ router.post(
     createRole
 );
 
+router.get(
+    "/:organizationId/products",
+    authenticate,
+    getOrganizationProducts,
+);
+
 
 export default router;
