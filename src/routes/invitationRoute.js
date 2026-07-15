@@ -21,6 +21,12 @@ router.get(
     getInvitation,
 );
 
+router.post(
+    "/accept",
+    authenticate,
+    acceptInvitation,
+);
+
 export default router;
 
 

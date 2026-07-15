@@ -29,3 +29,38 @@ export const getInvitation = async (req, res) => {
 
     }
 };
+
+export const acceptInvitation = async (
+    req,
+    res,
+) => {
+    try {
+
+        const userId = req.user.id;
+
+        const { token } = req.body;
+
+        const result =
+            await acceptEmployeeInvitation(
+                token,
+                userId,
+            );
+
+        return res.json({
+            success: true,
+            message:
+                "Invitation accepted successfully.",
+            organizationMember: result,
+        });
+
+    } catch (e) {
+
+        console.error(e);
+
+        return res.status(400).json({
+            success: false,
+            message: e.message,
+        });
+
+    }
+};

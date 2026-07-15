@@ -47,6 +47,10 @@ pgTable(
                     () => users.id,
                 ),
 
+        acceptedBy: uuid("accepted_by").references(
+                () => users.id,
+            ),
+
         token:
             text("token")
                 .notNull(),
