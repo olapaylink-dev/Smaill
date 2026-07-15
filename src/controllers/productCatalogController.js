@@ -291,16 +291,15 @@ export const getOrganizationProducts = async (
       .groupBy(productCatalog.id)
       .orderBy(productCatalog.createdAt);
 
-     // console.log("44444444444444444444444");
+    console.log("44444444444444444444444");
 
     return res.status(200).json({
       message:
           "Products loaded successfully.",
-
       data: products,
     });
   } catch (error) {
-   // console.error(error);
+   console.log(error);
 
     return res.status(500).json({
       message:
