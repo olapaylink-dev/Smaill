@@ -126,7 +126,10 @@ export async function getMyOrganizations(req, res) {
 
   res.json({
     success: true,
-    data: organizatns || membersOrganization,
+    data:
+      (organizatns?.length ?? 0) > 0
+        ? organizatns
+        : membersOrganization,
   });
 
 }
