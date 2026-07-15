@@ -80,7 +80,7 @@ export const acceptEmployeeInvitation =
 
         if (
             invitation.status !==
-            "pending"
+            "PENDING"
         ) {
             throw new Error(
                 "Invitation has already been used.",
