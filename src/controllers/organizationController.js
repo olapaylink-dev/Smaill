@@ -208,21 +208,11 @@ export const getMemberOrganizations = async (userId) => {
                 userId
             );
 
-            console.log(organizations,"  aaaaaaaaaaaaaaaaaaaa");
-        return res.json({
-            success: true,
-            organizations,
-        });
+        return organizations;
 
     } catch (e) {
 
-        console.error(e);
-
-        return res.status(500).json({
-            success: false,
-            message: e.message,
-        });
-
+       
     }
 
 };
