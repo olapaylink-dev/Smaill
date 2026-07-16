@@ -28,7 +28,7 @@ import { productCatalog } from "../db/schema.ts";
 //
 ////////////////////////////////////////////////////////////
 
-
+/////
 
 export async function canTransferProduct(
     userId,
