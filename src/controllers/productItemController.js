@@ -7,6 +7,7 @@ import { generateEAN13 } from "../utils/barcode.js";
 import { generateBatchNumber } from "../utils/generateBatchNumber.js";
 import { generateSerialNumber } from "../utils/generateSerialNumber.js";
 import { generateVerificationCode } from "../utils/generateVerificationCode.js";
+import { fetchRecentScans } from "../services/fetchRecentScans.js";
 
 export const createProductItem = async (req, res) => {
   try {
@@ -358,3 +359,32 @@ export const getProductItems = async (
     });
   }
 };
+
+
+export async function getRecentScans(
+    req,
+    res,
+) {
+    try {
+
+        const scans =
+            await fetchRecentScans(
+                req.user.id,
+            );
+
+        res.json({
+            success: true,
+            data: scans,
+        });
+
+    } catch (e) {
+
+        console.error(e);
+
+        res.status(500).json({
+            success: false,
+            message: e.message,
+        });
+
+    }
+}

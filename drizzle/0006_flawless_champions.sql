@@ -1,0 +1,1 @@
+ALTER TABLE "product_items" ALTER COLUMN "total_scans" SET DATA TYPE integer;

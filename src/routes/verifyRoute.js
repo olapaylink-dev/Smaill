@@ -6,7 +6,7 @@ import {
   verify
 }  from '../controllers/verifyController.js';
 
-// POST /api/products/verify
+// POST /api/product/verify
 
 router.post('/verify', verify);
 

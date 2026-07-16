@@ -7,6 +7,7 @@ import {
   text,
   boolean,
   unique,
+  integer,
 } from "drizzle-orm/pg-core";
 
 import { productCatalog } from "./product_catalog.ts";
@@ -88,8 +89,7 @@ export const productItems = pgTable(
     /**
      * Number of times this exact item has been scanned.
      */
-    totalScans: varchar("total_scans")
-      .$type<number>()
+    totalScans: integer("total_scans")
       .default(0)
       .notNull(),
 

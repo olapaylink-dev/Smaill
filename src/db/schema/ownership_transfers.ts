@@ -5,8 +5,9 @@ import {
   timestamp,
 } from "drizzle-orm/pg-core";
 
-import { organizations } from "./organizations";
-import { users } from "./users";
+import { organizations } from "./organizations.ts";
+import { users } from "./users.ts";
+import { productItems } from "./product_items.ts";
 
 export const ownershipTransfers = pgTable("ownership_transfers", {
   id: uuid("id")
@@ -28,6 +29,12 @@ export const ownershipTransfers = pgTable("ownership_transfers", {
   newOwnerId: uuid("new_owner_id")
     .references(() => users.id, {
       onDelete: "restrict",
+    })
+    .notNull(),
+
+  productItemId: uuid("product_item_id")
+    .references(() => productItems.id, {
+        onDelete: "cascade",
     })
     .notNull(),
 

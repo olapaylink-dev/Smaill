@@ -1,0 +1,607 @@
+import {
+
+    createTransfer as createTransferService,
+
+    acceptTransfer as acceptTransferService,
+
+    cancelTransfer as cancelTransferService,
+
+    getTransferHistory as getTransferHistoryService,
+
+    getTransferDetails as getTransferDetailsService,
+
+} from "../services/productTransferService.js";
+
+import { db } from "../db/index.js";
+import { eq, or, desc } from "drizzle-orm";
+import { productTransfers } from "../db/schema/product_transfers.ts";
+import { productItems } from "../db/schema/product_items.ts";
+import { productCatalog } from "../db/schema/product_catalog.ts";
+import { users } from "../db/schema/users.ts";
+
+
+
+///////////////////////////////////////////////////////////
+//
+// My Transfer History
+//
+///////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+//
+// Create Transfer
+//
+////////////////////////////////////////////////////////////
+
+export async function createTransfer(
+    req,
+    res,
+) {
+
+    try {
+
+        const {
+
+            productItemId,
+
+            salePrice,
+
+            currency,
+
+            latitude,
+
+            longitude,
+
+            ipAddress,
+
+            deviceInfo,
+
+        } = req.body;
+
+        const transfer =
+            await createTransferService({
+
+                productItemId,
+
+                organizationId:
+                    req.user.organizationId,
+
+                sellerId:
+                    req.user.id,
+
+                salePrice,
+
+                currency,
+
+                latitude,
+
+                longitude,
+
+                ipAddress,
+
+                deviceInfo,
+
+            });
+
+        return res.status(201).json({
+            success: true,
+            data: transfer,
+        });
+
+    } catch (e) {
+
+        return res.status(400).json({
+
+            success: false,
+
+            message: e.message,
+
+        });
+
+    }
+
+}
+
+////////////////////////////////////////////////////////////
+//
+// Accept Transfer
+//
+////////////////////////////////////////////////////////////
+
+// export async function acceptTransfer(
+//     req,
+//     res,
+// ) {
+
+//     try {
+
+//         const {
+
+//             transferToken,
+
+//             latitude,
+
+//             longitude,
+
+//             ipAddress,
+
+//             deviceInfo,
+
+//         } = req.body;
+
+//         const result =
+//             await acceptTransferService({
+
+//                 transferToken,
+
+//                 buyerId:
+//                     req.user.id,
+
+//                 latitude,
+
+//                 longitude,
+
+//                 ipAddress,
+
+//                 deviceInfo,
+
+//             });
+
+//         return res.json({
+
+//             success: true,
+
+//             data: result,
+
+//         });
+
+//     } catch (e) {
+
+//         return res.status(400).json({
+
+//             success: false,
+
+//             message: e.message,
+
+//         });
+
+//     }
+
+// }
+
+////////////////////////////////////////////////////////////
+//
+// Cancel Transfer
+//
+////////////////////////////////////////////////////////////
+
+export async function cancelTransfer(
+    req,
+    res,
+) {
+
+    try {
+
+        const result =
+            await cancelTransferService({
+
+                transferId:
+                    req.params.transferId,
+
+                userId:
+                    req.user.id,
+
+            });
+
+        return res.json({
+
+            success: true,
+
+            data: result,
+
+        });
+
+    } catch (e) {
+
+        return res.status(400).json({
+
+            success: false,
+
+            message: e.message,
+
+        });
+
+    }
+
+}
+
+////////////////////////////////////////////////////////////
+//
+// History
+//
+////////////////////////////////////////////////////////////
+
+// export async function getTransferHistory(
+//     req,
+//     res,
+// ) {
+
+//     try {
+
+//         const history =
+//             await getTransferHistoryService(
+//                 req.user.id,
+//             );
+
+//         return res.json({
+
+//             success: true,
+
+//             data: history,
+
+//         });
+
+//     } catch (e) {
+
+//         return res.status(500).json({
+
+//             success: false,
+
+//             message: e.message,
+
+//         });
+
+//     }
+
+// }
+
+////////////////////////////////////////////////////////////
+//
+// Details
+//
+////////////////////////////////////////////////////////////
+
+export async function getTransferDetails(
+    req,
+    res,
+) {
+
+    try {
+
+        const transfer =
+            await getTransferDetailsService(
+                req.params.transferId,
+            );
+
+        return res.json({
+
+            success: true,
+
+            data: transfer,
+
+        });
+
+    } catch (e) {
+
+        return res.status(404).json({
+
+            success: false,
+
+            message: e.message,
+
+        });
+
+    }
+
+}
+
+
+////////////////////////////////////////////////////////////
+//
+// Buyer scans Transfer QR
+//
+////////////////////////////////////////////////////////////
+
+export const acceptTransfer = async (req, res) => {
+
+    try {
+
+        const {
+
+            transferToken,
+
+            latitude,
+
+            longitude,
+
+            ipAddress,
+
+            deviceInfo,
+
+        } = req.body;
+
+        if (!transferToken) {
+
+            return res.status(400).json({
+
+                success: false,
+
+                message:
+                    "Transfer token is required.",
+
+            });
+
+        }
+
+        const result =
+            await acceptTransferService({
+
+                transferToken,
+
+                buyerId:
+                    req.user.id,
+
+                latitude,
+
+                longitude,
+
+                ipAddress,
+
+                deviceInfo,
+
+            });
+
+        return res.json({
+
+            success: true,
+
+            message:
+                "Ownership transferred successfully.",
+
+            data: result,
+
+        });
+
+    }
+
+    catch (e) {
+
+        return res.status(400).json({
+
+            success: false,
+
+            message: e.message,
+
+        });
+
+    }
+
+};
+
+
+
+///////////////////////////////////////////////////////////
+//
+// Get Transfer
+//
+///////////////////////////////////////////////////////////
+
+export const getTransfer = async (req, res) => {
+
+    try {
+
+        const { id } = req.params;
+
+        const transfer =
+            await db.query.productTransfers.findFirst({
+
+                where: eq(
+                    productTransfers.id,
+                    id,
+                ),
+
+                with: {
+
+                    fromOwner: true,
+
+                    toOwner: true,
+
+                    transferredBy: true,
+
+                    productItem: {
+
+                        with: {
+
+                            product: true,
+
+                        },
+
+                    },
+
+                },
+
+            });
+
+        if (!transfer) {
+
+            return res.status(404).json({
+
+                success: false,
+
+                message: "Transfer not found.",
+
+            });
+
+        }
+
+        return res.json({
+
+            success: true,
+
+            data: transfer,
+
+        });
+
+    }
+
+    catch (e) {
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: e.message,
+
+        });
+
+    }
+
+};
+
+
+export const getTransferHistory = async (
+    req,
+    res,
+) => {
+
+    try {
+
+        const history =
+            await db
+                .select({
+
+                    //-----------------------------------
+                    // Transfer
+                    //-----------------------------------
+
+                    id: productTransfers.id,
+
+                    status:
+                        productTransfers.status,
+
+                    salePrice:
+                        productTransfers.salePrice,
+
+                    currency:
+                        productTransfers.currency,
+
+                    receiptNumber:
+                        productTransfers.receiptNumber,
+
+                    completedAt:
+                        productTransfers.completedAt,
+
+                    createdAt:
+                        productTransfers.createdAt,
+
+                    //-----------------------------------
+                    // Product
+                    //-----------------------------------
+
+                    productItemId:
+                        productItems.id,
+
+                    serialNumber:
+                        productItems.serialNumber,
+
+                    barcode:
+                        productItems.barcode,
+
+                    //-----------------------------------
+                    // Catalog
+                    //-----------------------------------
+
+                    productName:
+                        productCatalog.name,
+
+                    brand:
+                        productCatalog.brand,
+
+                    imageUrl:
+                        productCatalog.imageUrl,
+
+                    //-----------------------------------
+                    // Seller
+                    //-----------------------------------
+
+                    sellerFirstName:
+                        users.firstName,
+
+                    sellerLastName:
+                        users.lastName,
+
+                })
+
+                .from(productTransfers)
+
+                .leftJoin(
+                    productItems,
+                    eq(
+                        productTransfers.productItemId,
+                        productItems.id,
+                    ),
+                )
+
+                .leftJoin(
+                    productCatalog,
+                    eq(
+                        productItems.productId,
+                        productCatalog.id,
+                    ),
+                )
+
+                .leftJoin(
+                    users,
+                    eq(
+                        productTransfers.fromOwnerId,
+                        users.id,
+                    ),
+                )
+
+                .where(
+
+                    or(
+
+                        eq(
+                            productTransfers.fromOwnerId,
+                            req.user.id,
+                        ),
+
+                        eq(
+                            productTransfers.toOwnerId,
+                            req.user.id,
+                        ),
+
+                    ),
+
+                )
+
+                .orderBy(
+                    desc(
+                        productTransfers.createdAt,
+                    ),
+                );
+
+        return res.json({
+
+            success: true,
+
+            data: history,
+
+        });
+
+    }
+
+    catch (e) {
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: e.message,
+
+        });
+
+    }
+
+};

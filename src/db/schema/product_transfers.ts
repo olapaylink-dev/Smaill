@@ -6,16 +6,20 @@ import {
   doublePrecision,
   inet,
   pgEnum,
+  numeric,
 } from "drizzle-orm/pg-core";
 
 import { productItems } from "./product_items.ts";
 import { users } from "./users.ts";
+import { varchar } from "drizzle-orm/pg-core";
+import { organizations } from "./organizations.ts";
 
 export const transferStatusEnum = pgEnum("transfer_status", [
   "PENDING",
   "COMPLETED",
   "CANCELLED",
   "REJECTED",
+  "EXPIRED"
 ]);
 
 export const productTransfers = pgTable("product_transfers", {
@@ -46,9 +50,8 @@ export const productTransfers = pgTable("product_transfers", {
    */
   toOwnerId: uuid("to_owner_id")
     .references(() => users.id, {
-      onDelete: "restrict",
-    })
-    .notNull(),
+        onDelete: "restrict",
+    }),
 
   /**
    * User that initiated the transfer.
@@ -59,11 +62,51 @@ export const productTransfers = pgTable("product_transfers", {
       onDelete: "set null",
     }),
 
+organizationId: uuid("organization_id")
+.references(() => organizations.id,{
+    onDelete:"cascade",
+})
+.notNull(),
+
+  acceptedBy: uuid("accepted_by")
+  .references(() => users.id,{
+      onDelete:"set null",
+  }),
+
   status: transferStatusEnum("status")
     .default("PENDING")
     .notNull(),
 
   reason: text("reason"),
+
+  //---------------------------------------
+    // Sale Information
+    //---------------------------------------
+
+  salePrice: numeric("sale_price", {
+      precision: 12,
+      scale: 2,
+  }),
+
+  currency: varchar("currency", {
+      length: 5,
+  }).default("NGN"),
+
+  receiptNumber: varchar("receipt_number",{
+      length:100,
+  }),
+
+  //---------------------------------------
+  // Transfer
+  //---------------------------------------
+
+  transferToken: uuid("transfer_token")
+      .defaultRandom()
+      .notNull(),
+
+  expiresAt: timestamp("expires_at", {
+    withTimezone: true,
+  }).notNull(),
 
   latitude: doublePrecision("latitude"),
 
@@ -82,4 +125,10 @@ export const productTransfers = pgTable("product_transfers", {
   })
     .defaultNow()
     .notNull(),
+
+  updatedAt: timestamp("updated_at", {
+    withTimezone:true,
+  })
+  .defaultNow()
+  .notNull(),
 });

@@ -11,6 +11,7 @@ import {
 
 import { productItems } from "./product_items.ts";
 import { users } from "./users.ts";
+import { productTransfers } from "./product_transfers.ts";
 
 export const scanResultEnum = pgEnum("scan_result", [
   "GENUINE",
@@ -73,6 +74,11 @@ export const productScans = pgTable("product_scans", {
     .notNull(),
 
   notes: text("notes"),
+
+  transferId: uuid("transfer_id")
+  .references(() => productTransfers.id,{
+      onDelete:"set null",
+  }),
 
   scannedAt: timestamp("scanned_at", {
     withTimezone: true,

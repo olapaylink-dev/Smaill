@@ -1,0 +1,263 @@
+
+import { and, eq, gt } from "drizzle-orm";
+
+import { db } from "../db/index.js";
+
+import {
+    productItems,
+} from "../db/schema/product_items.ts";
+
+import {
+    productTransfers,
+} from "../db/schema/product_transfers.ts";
+
+import {
+    productScans,
+} from "../db/schema/product_scan_logs.ts";
+
+import {
+    buildTransferPayload,
+    generateExpiryTime,
+    generateTransferToken,
+} from "../utils/transferToken.js";
+
+////////////////////////////////////////////////////////////
+//
+// Verify Product
+//
+////////////////////////////////////////////////////////////
+
+export async function verifyProduct({
+
+    verificationCode,
+
+    sellerId,
+
+    latitude,
+
+    longitude,
+
+    ipAddress,
+
+    deviceInfo,
+
+}) {
+
+    //------------------------------------------------------
+    // Find Product
+    //------------------------------------------------------
+
+    const product =
+        await db.query.productItems.findFirst({
+
+            where: eq(
+                productItems.verificationCode,
+                verificationCode,
+            ),
+
+            with: {
+
+                product: true,
+
+            },
+
+        });
+
+    if (!product) {
+
+        await db.insert(productScans).values({
+
+            scannedCode:
+                verificationCode,
+
+            scannedBy:
+                sellerId,
+
+            result:
+                "NOT_FOUND",
+
+            source:
+                "RETAILER",
+
+            latitude,
+
+            longitude,
+
+            ipAddress,
+
+            deviceInfo,
+
+        });
+
+        throw new Error(
+            "Product not found.",
+        );
+
+    }
+
+    //------------------------------------------------------
+    // Seller owns product?
+    //------------------------------------------------------
+
+    if (
+        product.currentOwnerId !== sellerId
+    ) {
+
+        throw new Error(
+            "You are not the current owner of this product.",
+        );
+
+    }
+
+    //------------------------------------------------------
+    // Existing Pending Transfer
+    //------------------------------------------------------
+
+    let transfer =
+        await db.query.productTransfers.findFirst({
+
+            where: and(
+
+                eq(
+                    productTransfers.productItemId,
+                    product.id,
+                ),
+
+                eq(
+                    productTransfers.status,
+                    "PENDING",
+                ),
+
+                gt(
+                    productTransfers.expiresAt,
+                    new Date(),
+                ),
+
+            ),
+
+        });
+
+    //------------------------------------------------------
+    // Create if none exists
+    //------------------------------------------------------
+
+    if (!transfer) {
+
+        const [created] =
+            await db.insert(productTransfers)
+
+                .values({
+
+                    productItemId:
+                        product.id,
+
+                    organizationId:
+                        product.product.organizationId,
+
+                    fromOwnerId:
+                        sellerId,
+
+                    transferredBy:
+                        sellerId,
+
+                    transferToken:
+                        generateTransferToken(),
+
+                    expiresAt:
+                        generateExpiryTime(5),
+
+                })
+
+                .returning();
+
+        transfer = created;
+
+    }
+
+    //------------------------------------------------------
+    // Save Verification Scan
+    //------------------------------------------------------
+
+    await db.insert(productScans)
+
+        .values({
+
+            productItemId:
+                product.id,
+
+            scannedBy:
+                sellerId,
+
+            scannedCode:
+                verificationCode,
+
+            result:
+                "GENUINE",
+
+            source:
+                "RETAILER",
+
+            latitude,
+
+            longitude,
+
+            ipAddress,
+
+            deviceInfo,
+
+            isOwnerAtScan:
+                true,
+
+        });
+
+    //------------------------------------------------------
+    // Increase Scan Count
+    //------------------------------------------------------
+
+    await db.update(productItems)
+
+        .set({
+
+            totalScans:
+                product.totalScans + 1,
+
+        })
+
+        .where(
+            eq(
+                productItems.id,
+                product.id,
+            ),
+        );
+
+    //------------------------------------------------------
+    // Return
+    //------------------------------------------------------
+
+    return {
+
+        verified: true,
+
+        product,
+
+        transfer: {
+
+            id:
+                transfer.id,
+
+            token:
+                transfer.transferToken,
+
+            expiresAt:
+                transfer.expiresAt,
+
+            payload:
+                buildTransferPayload(
+                    transfer.transferToken,
+                ),
+
+        },
+
+    };
+
+}
