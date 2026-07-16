@@ -28,6 +28,79 @@ import { productCatalog } from "../db/schema.ts";
 //
 ////////////////////////////////////////////////////////////
 
+
+
+export async function canTransferProduct(
+    userId,
+    organizationId,
+) {
+
+    const member = await db.query.organizationMembers.findFirst({
+
+        where: and(
+
+            eq(
+                organizationMembers.organizationId,
+                organizationId,
+            ),
+
+            eq(
+                organizationMembers.userId,
+                userId,
+            ),
+
+            eq(
+                organizationMembers.status,
+                "ACTIVE",
+            ),
+
+        ),
+
+        with: {
+
+            role: true,
+
+        },
+
+    });
+
+    if (!member) {
+
+        throw new Error(
+            "You are not a member of this organization.",
+        );
+
+    }
+
+    const organization =
+        await db.query.organizations.findFirst({
+
+            where: eq(
+                organizations.id,
+                organizationId,
+            ),
+
+        });
+
+    if (organization.ownerId === userId) {
+
+        return true;
+
+    }
+
+
+    if (member.role.permissions.includes("TRANSFER_PRODUCT",)) {
+        return true;
+    }
+
+    throw new Error(
+        "You don't have permission to transfer products."
+    );
+
+}
+
+
+
 export async function verifyProduct({
 
     verificationCode,
@@ -48,7 +121,7 @@ export async function verifyProduct({
     // Find Product
     //------------------------------------------------------
 
-    console.log("11111111111", verificationCode,sellerId,latitude,longitude,ipAddress,deviceInfo);
+    console.log("11111111111", verificationCode, sellerId, latitude, longitude, ipAddress, deviceInfo);
     // const product =
     //     await db.query.productItems.findFirst({
 
@@ -66,63 +139,63 @@ export async function verifyProduct({
     //     });
 
 
-        const result = await db
-            .select({
-                //---------------------------------
-                // Product Item
-                //---------------------------------
+    const result = await db
+        .select({
+            //---------------------------------
+            // Product Item
+            //---------------------------------
 
-                id: productItems.id,
+            id: productItems.id,
 
-                productId: productItems.productId,
+            productId: productItems.productId,
 
-                currentOwnerId: productItems.currentOwnerId,
+            currentOwnerId: productItems.currentOwnerId,
 
-                serialNumber: productItems.serialNumber,
+            serialNumber: productItems.serialNumber,
 
-                verificationCode:
-                    productItems.verificationCode,
+            verificationCode:
+                productItems.verificationCode,
 
-                status: productItems.status,
+            status: productItems.status,
 
-                totalScans:
-                    productItems.totalScans,
+            totalScans:
+                productItems.totalScans,
 
-                manufacturedAt:
-                    productItems.manufacturedAt,
+            manufacturedAt:
+                productItems.manufacturedAt,
 
-                expiresAt:
-                    productItems.expiresAt,
+            expiresAt:
+                productItems.expiresAt,
 
-                //---------------------------------
-                // Catalog
-                //---------------------------------
+            //---------------------------------
+            // Catalog
+            //---------------------------------
 
-                product: productCatalog,
-            })
+            product: productCatalog,
+        })
 
-            .from(productItems)
+        .from(productItems)
 
-            .leftJoin(
-                productCatalog,
-                eq(
-                    productItems.productId,
-                    productCatalog.id,
-                ),
-            )
+        .leftJoin(
+            productCatalog,
+            eq(
+                productItems.productId,
+                productCatalog.id,
+            ),
+        )
 
-            .where(
-                eq(
-                    productItems.verificationCode,
-                    verificationCode,
-                ),
-            )
+        .where(
+            eq(
+                productItems.verificationCode,
+                verificationCode,
+            ),
+        )
 
-            .limit(1);
+        .limit(1);
 
-        const product = result[0];
+    const product = result[0];
 
-console.log("1111112211111");
+    console.log("1111112211111");
     if (!product) {
 
         await db.insert(productScans).values({
@@ -158,7 +231,7 @@ console.log("1111112211111");
     //------------------------------------------------------
     // Seller owns product?
     //------------------------------------------------------
-console.log("1111113311111");
+    console.log("1111113311111");
     if (
         product.currentOwnerId !== sellerId
     ) {
@@ -172,7 +245,7 @@ console.log("1111113311111");
     //------------------------------------------------------
     // Existing Pending Transfer
     //------------------------------------------------------
-console.log("1111114411111");
+    console.log("1111114411111");
     let transfer =
         await db.query.productTransfers.findFirst({
 
@@ -200,7 +273,7 @@ console.log("1111114411111");
     //------------------------------------------------------
     // Create if none exists
     //------------------------------------------------------
-console.log("1111115511111");
+    console.log("1111115511111");
     if (!transfer) {
 
         const [created] =
@@ -237,7 +310,7 @@ console.log("1111115511111");
     //------------------------------------------------------
     // Save Verification Scan
     //------------------------------------------------------
-console.log("1111166111111");
+    console.log("1111166111111");
     await db.insert(productScans)
 
         .values({
@@ -273,7 +346,7 @@ console.log("1111166111111");
     //------------------------------------------------------
     // Increase Scan Count
     //------------------------------------------------------
-console.log("1111177111111");
+    console.log("1111177111111");
     await db.update(productItems)
 
         .set({
@@ -293,7 +366,7 @@ console.log("1111177111111");
     //------------------------------------------------------
     // Return
     //------------------------------------------------------
-console.log("1111188111111");
+    console.log("1111188111111");
     return {
 
         verified: true,
