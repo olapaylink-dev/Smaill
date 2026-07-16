@@ -122,22 +122,7 @@ export async function verifyProduct({
     //------------------------------------------------------
 
     console.log("11111111111", verificationCode, sellerId, latitude, longitude, ipAddress, deviceInfo);
-    // const product =
-    //     await db.query.productItems.findFirst({
-
-    //         where: eq(
-    //             productItems.verificationCode,
-    //             verificationCode,
-    //         ),
-
-    //         with: {
-
-    //             product: true,
-
-    //         },
-
-    //     });
-
+   
 
     const resultt = await db
         .select({
