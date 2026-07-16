@@ -139,7 +139,7 @@ export async function verifyProduct({
     //     });
 
 
-    const result = await db
+    const resultt = await db
         .select({
             //---------------------------------
             // Product Item
@@ -193,7 +193,7 @@ export async function verifyProduct({
 
         .limit(1);
 
-    const product = result[0];
+    const product = resultt[0];
 
     console.log("1111112211111");
     if (!product) {
@@ -235,7 +235,7 @@ export async function verifyProduct({
         product.product.organizationId,
 
     );
-    
+
     //------------------------------------------------------
     // Existing Pending Transfer
     //------------------------------------------------------
