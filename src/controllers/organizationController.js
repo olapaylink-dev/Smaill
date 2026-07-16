@@ -108,7 +108,6 @@ export async function createOrganization(req, res) {
 
 export async function getMyOrganizations(req, res) {
 
-  // let result = [];
   const organizatns = await db.query.organizations.findMany({
     where: eq(
       organizations.ownerId,
@@ -116,14 +115,7 @@ export async function getMyOrganizations(req, res) {
     ),
   });
 
-  //console.log(organizatns,"   ddddddddddddddddddddddddd", typeof(organizatns));
-
   const membersOrganization = await getMemberOrganizations(req.user.id);
-
-  // const result = [
-  //   ...organizatns,
-  //   ...membersOrganization
-  // ]
 
   res.json({
     success: true,
@@ -139,70 +131,6 @@ export async function getMyOrganizations(req, res) {
 export const getMyOrganizationsService = async (
     userId,
 ) => {
-
-    // const result = await db
-    //     .select({
-
-    //         organizationId: organizations.id,
-
-    //         name: organizations.name,
-
-    //         logo: organizations.logo,
-
-    //         description: organizations.description,
-
-    //         country: organizations.country,
-
-    //         state: organizations.state,
-
-    //         city: organizations.city,
-
-    //         memberStatus:
-    //             organizationMembers.status,
-
-    //         joinedAt:
-    //             organizationMembers.joinedAt,
-
-    //         roleId: roles.id,
-
-    //         roleName: roles.name,
-
-    //         permissions:
-    //             roles.permissions,
-
-    //         isSystem:
-    //             roles.isSystem,
-
-    //     })
-
-    //     .from(organizationMembers)
-
-    //     .innerJoin(
-    //         organizations,
-    //         eq(
-    //             organizationMembers.organizationId,
-    //             organizations.id,
-    //         ),
-    //     )
-
-    //     .leftJoin(
-    //         roles,
-    //         eq(
-    //             organizationMembers.roleId,
-    //             roles.id,
-    //         ),
-    //     )
-
-    //     .where(
-    //         eq(
-    //             organizationMembers.userId,
-    //             userId,
-    //         ),
-    //     );
-
-    //     console.log(result,"  ==============");
-
-
 
     const organizationsList = await db
     .selectDistinct({
