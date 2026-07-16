@@ -48,21 +48,79 @@ export async function verifyProduct({
     //------------------------------------------------------
 
     console.log("11111111111", verificationCode,sellerId,latitude,longitude,ipAddress,deviceInfo);
-    const product =
-        await db.query.productItems.findFirst({
+    // const product =
+    //     await db.query.productItems.findFirst({
 
-            where: eq(
-                productItems.verificationCode,
-                verificationCode,
-            ),
+    //         where: eq(
+    //             productItems.verificationCode,
+    //             verificationCode,
+    //         ),
 
-            with: {
+    //         with: {
 
-                product: true,
+    //             product: true,
 
-            },
+    //         },
 
-        });
+    //     });
+
+
+        const result = await db
+            .select({
+                //---------------------------------
+                // Product Item
+                //---------------------------------
+
+                id: productItems.id,
+
+                productId: productItems.productId,
+
+                currentOwnerId: productItems.currentOwnerId,
+
+                serialNumber: productItems.serialNumber,
+
+                verificationCode:
+                    productItems.verificationCode,
+
+                status: productItems.status,
+
+                totalScans:
+                    productItems.totalScans,
+
+                manufacturedAt:
+                    productItems.manufacturedAt,
+
+                expiresAt:
+                    productItems.expiresAt,
+
+                //---------------------------------
+                // Catalog
+                //---------------------------------
+
+                product: productCatalog,
+            })
+
+            .from(productItems)
+
+            .leftJoin(
+                productCatalog,
+                eq(
+                    productItems.productId,
+                    productCatalog.id,
+                ),
+            )
+
+            .where(
+                eq(
+                    productItems.verificationCode,
+                    verificationCode,
+                ),
+            )
+
+            .limit(1);
+
+        const product = result[0];
+
 console.log("1111112211111");
     if (!product) {
 
