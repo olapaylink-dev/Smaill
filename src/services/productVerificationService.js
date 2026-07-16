@@ -47,7 +47,7 @@ export async function verifyProduct({
     // Find Product
     //------------------------------------------------------
 
-    console.log("11111111111");
+    console.log("11111111111", verificationCode,sellerId,latitude,longitude,ipAddress,deviceInfo);
     const product =
         await db.query.productItems.findFirst({
 
