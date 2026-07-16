@@ -228,20 +228,14 @@ export async function verifyProduct({
 
     }
 
-    //------------------------------------------------------
-    // Seller owns product?
-    //------------------------------------------------------
-    console.log("1111113311111");
-    if (
-        product.currentOwnerId !== sellerId
-    ) {
+   await canTransferProduct(
 
-        throw new Error(
-            "You are not the current owner of this product.",
-        );
+        sellerId,
 
-    }
+        product.product.organizationId,
 
+    );
+    
     //------------------------------------------------------
     // Existing Pending Transfer
     //------------------------------------------------------
