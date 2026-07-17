@@ -89,8 +89,12 @@ export async function canTransferProduct(
     }
 
 
-    if (member.role.permissions.includes("TRANSFER_PRODUCT",)) {
-        return true;
+    // if (member.role.permissions.includes("TRANSFER_PRODUCT",)) {
+    //     return true;
+    // }
+
+    if (!member.role.permissions.includes("product_items.transfer")) {
+        throw new Error("You don't have permission to transfer products.");
     }
 
     throw new Error(
