@@ -95,8 +95,8 @@ export async function canTransferProduct(
 
     console.log(member.role.permissions);
 
-    if (!member.role.permissions.includes("product_items.transfer")) {
-        throw new Error("You don't have permission to transfer products.");
+    if (member.role.permissions.includes("product_items.transfer")) {
+       return true;
     }
 
     throw new Error(
