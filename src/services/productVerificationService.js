@@ -177,7 +177,7 @@ export async function verifyProduct({
 
     const product = resultt[0];
 
-    console.log("1111112211111");
+    console.log("11111122222211111");
     if (!product) {
 
         await db.insert(productScans).values({
