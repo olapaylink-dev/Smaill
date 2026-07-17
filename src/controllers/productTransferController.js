@@ -304,6 +304,8 @@ export async function getTransferDetails(
 
 export const acceptTransfer = async (req, res) => {
 
+    console.log("Accepting transfer");
+
     try {
 
         const {
@@ -332,7 +334,7 @@ export const acceptTransfer = async (req, res) => {
             });
 
         }
-
+        console.log("111111");
         const result =
             await acceptTransferService({
 
@@ -351,6 +353,7 @@ export const acceptTransfer = async (req, res) => {
 
             });
 
+            console.log("222222");
         return res.json({
 
             success: true,
@@ -366,6 +369,7 @@ export const acceptTransfer = async (req, res) => {
 
     catch (e) {
 
+        console.log("3333  ",e);
         return res.status(400).json({
 
             success: false,
