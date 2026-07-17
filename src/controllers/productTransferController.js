@@ -325,6 +325,7 @@ export const acceptTransfer = async (req, res) => {
         console.log("111111aaaaaaa  ",req.body);
         if (!transferToken) {
 
+            console.log("111111bbbbbbbb");
             return res.status(400).json({
 
                 success: false,
