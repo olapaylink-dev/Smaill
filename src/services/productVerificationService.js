@@ -278,7 +278,7 @@ export async function verifyProduct({
                         generateTransferToken(),
 
                     expiresAt:
-                        generateExpiryTime(5),
+                        generateExpiryTime(120),  //change back to 5 , 
 
                 })
 
