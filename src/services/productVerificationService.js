@@ -93,6 +93,8 @@ export async function canTransferProduct(
     //     return true;
     // }
 
+    console.log(member.role.permissions);
+
     if (!member.role.permissions.includes("product_items.transfer")) {
         throw new Error("You don't have permission to transfer products.");
     }
@@ -217,7 +219,6 @@ export async function verifyProduct({
    await canTransferProduct(
 
         sellerId,
-
         product.product.organizationId,
 
     );
