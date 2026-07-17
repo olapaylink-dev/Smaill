@@ -20,7 +20,7 @@ import {
     generateExpiryTime,
     generateTransferToken,
 } from "../utils/transferToken.js";
-import { productCatalog } from "../db/schema.ts";
+import { organizationMembers, organizations, productCatalog } from "../db/schema.ts";
 
 ////////////////////////////////////////////////////////////
 //
