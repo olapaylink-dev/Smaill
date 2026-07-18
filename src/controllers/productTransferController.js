@@ -362,7 +362,6 @@ export const acceptTransfer = async (req, res) => {
 
             message:
                 "Ownership transferred successfully.",
-
             data: result,
 
         });

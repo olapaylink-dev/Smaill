@@ -8,6 +8,7 @@ import { productItems } from "../db/schema/product_items.ts";
 
 export async function fetchRecentScans(userId) {
 
+    console.log("Fetcheing recent");
     return await db
         .select({
 
