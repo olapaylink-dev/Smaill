@@ -94,7 +94,7 @@
 import { desc, eq } from "drizzle-orm";
 
 import { db } from "../db/index.js";
-import { productScans } from "../db/schema.js";
+import { productScans } from "../db/schema.ts";
 
 export async function fetchRecentScans(userId) {
 
