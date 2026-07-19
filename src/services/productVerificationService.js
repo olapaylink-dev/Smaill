@@ -21,6 +21,7 @@ import {
     generateTransferToken,
 } from "../utils/transferToken.js";
 import { organizationMembers, organizations, productCatalog } from "../db/schema.ts";
+import { roles } from "../db/schema/roles.ts";
 
 ////////////////////////////////////////////////////////////
 //
@@ -30,81 +31,155 @@ import { organizationMembers, organizations, productCatalog } from "../db/schema
 
 /////
 
+// export async function canTransferProduct(
+//     userId,
+//     organizationId,
+// ) {
+
+//     const member = await db.query.organizationMembers.findFirst({
+
+//         where: and(
+
+//             eq(
+//                 organizationMembers.organizationId,
+//                 organizationId,
+//             ),
+
+//             eq(
+//                 organizationMembers.userId,
+//                 userId,
+//             ),
+
+//             eq(
+//                 organizationMembers.status,
+//                 "ACTIVE",
+//             ),
+
+//         ),
+
+//         with: {
+
+//             role: true,
+
+//         },
+
+//     });
+
+//     if (!member) {
+
+//         throw new Error(
+//             "You are not a member of this organization.",
+//         );
+
+//     }
+
+//     const organization =
+//         await db.query.organizations.findFirst({
+
+//             where: eq(
+//                 organizations.id,
+//                 organizationId,
+//             ),
+
+//         });
+
+//     if (organization.ownerId === userId) {
+
+//         return true;
+
+//     }
+
+
+//     // if (member.role.permissions.includes("TRANSFER_PRODUCT",)) {
+//     //     return true;
+//     // }
+
+//     console.log(member.role.permissions);
+
+//     if (member.role.permissions.includes("product_items.transfer")) {
+//        return true;
+//     }
+
+//     throw new Error(
+//         "You don't have permission to transfer products."
+//     );
+
+// }
+
+
+
 export async function canTransferProduct(
     userId,
     organizationId,
 ) {
-
-    const member = await db.query.organizationMembers.findFirst({
-
-        where: and(
-
-            eq(
-                organizationMembers.organizationId,
-                organizationId,
-            ),
-
-            eq(
-                organizationMembers.userId,
-                userId,
-            ),
-
-            eq(
-                organizationMembers.status,
-                "ACTIVE",
-            ),
-
-        ),
-
-        with: {
-
-            role: true,
-
-        },
-
-    });
-
-    if (!member) {
-
-        throw new Error(
-            "You are not a member of this organization.",
-        );
-
-    }
-
+    //--------------------------------------------------
+    // Check organization owner
+    //--------------------------------------------------
     const organization =
         await db.query.organizations.findFirst({
-
             where: eq(
                 organizations.id,
                 organizationId,
             ),
-
         });
 
-    if (organization.ownerId === userId) {
-
-        return true;
-
+    if (!organization) {
+        throw new Error(
+            "Organization not found.",
+        );
     }
 
+    if (organization.ownerId === userId) {
+        return true;
+    }
 
-    // if (member.role.permissions.includes("TRANSFER_PRODUCT",)) {
-    //     return true;
-    // }
+    //--------------------------------------------------
+    // Check active membership
+    //--------------------------------------------------
+    const member =
+        await db.query.organizationMembers.findFirst({
+            where: and(
+                eq(
+                    organizationMembers.organizationId,
+                    organizationId,
+                ),
+                eq(
+                    organizationMembers.userId,
+                    userId,
+                ),
+                eq(
+                    organizationMembers.status,
+                    "ACTIVE",
+                ),
+            ),
+            with: {
+                role: true,
+            },
+        });
 
-    console.log(member.role.permissions);
+    if (!member) {
+        throw new Error(
+            "You are not a member of this organization.",
+        );
+    }
 
-    if (member.role.permissions.includes("product_items.transfer")) {
-       return true;
+    //--------------------------------------------------
+    // Role permission
+    //--------------------------------------------------
+    const permissions = member.role?.permissions ?? [];
+
+    if (
+        permissions.includes(
+            "TRANSFER_PRODUCT",
+        )
+    ) {
+        return true;
     }
 
     throw new Error(
-        "You don't have permission to transfer products."
+        "You do not have permission to transfer products.",
     );
-
 }
-
 
 
 export async function verifyProduct({
@@ -216,11 +291,18 @@ export async function verifyProduct({
 
     }
 
-   await canTransferProduct(
+//    await canTransferProduct(
 
+//         sellerId,
+//         product.product.organizationId,
+
+//     );
+
+
+
+    await canTransferProduct(
         sellerId,
         product.product.organizationId,
-
     );
 
     //------------------------------------------------------
@@ -268,8 +350,10 @@ export async function verifyProduct({
                     organizationId:
                         product.product.organizationId,
 
-                    fromOwnerId:
-                        sellerId,
+                    // fromOwnerId:
+                    //     sellerId,
+
+                    fromOwnerId: product.currentOwnerId,
 
                     transferredBy:
                         sellerId,
