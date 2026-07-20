@@ -322,7 +322,7 @@ export const acceptTransfer = async (req, res) => {
 
         } = req.body;
 
-        console.log("111111aaaaaaa  ",req.body);
+        console.log("111111aaaaaaa  ", req.body);
         if (!transferToken) {
 
             console.log("111111bbbbbbbb");
@@ -355,7 +355,7 @@ export const acceptTransfer = async (req, res) => {
 
             });
 
-            console.log("222222");
+        console.log("222222");
         return res.json({
 
             success: true,
@@ -370,7 +370,7 @@ export const acceptTransfer = async (req, res) => {
 
     catch (e) {
 
-        console.log("3333  ",e);
+        console.log("3333  ", e);
         return res.status(400).json({
 
             success: false,
@@ -406,25 +406,15 @@ export const getTransfer = async (req, res) => {
                 ),
 
                 with: {
-
                     fromOwner: true,
-
                     toOwner: true,
-
                     transferredBy: true,
-
                     productItem: {
-
                         with: {
-
                             product: true,
-
                         },
-
                     },
-
                 },
-
             });
 
         if (!transfer) {
@@ -438,6 +428,8 @@ export const getTransfer = async (req, res) => {
             });
 
         }
+
+        console.log(transfer);
 
         return res.json({
 
