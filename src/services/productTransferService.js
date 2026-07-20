@@ -638,6 +638,158 @@ export async function getTransferDetails(
 
     }
 
+
+
+
+
+     const receipt =
+            await db.query.productTransfers.findFirst({
+
+                where: eq(
+                    productTransfers.id,
+                    transfer.id, // completed transfer id
+                ),
+
+                with: {
+
+                    //------------------------------------
+                    // Previous Owner
+                    //------------------------------------
+
+                    fromOwner: {
+                        columns: {
+                            id: true,
+                            firstName: true,
+                            lastName: true,
+                            email: true,
+                        },
+                    },
+
+                    //------------------------------------
+                    // New Owner
+                    //------------------------------------
+
+                    toOwner: {
+                        columns: {
+                            id: true,
+                            firstName: true,
+                            lastName: true,
+                            email: true,
+                        },
+                    },
+
+                    //------------------------------------
+                    // Product Item
+                    //------------------------------------
+
+                    productItem: {
+
+                        with: {
+
+                            product: {
+
+                                columns: {
+                                    id: true,
+                                    name: true,
+                                    brand: true,
+                                    imageUrl: true,
+                                },
+
+                            },
+
+                        },
+
+                    },
+
+                },
+
+            });
+
+        console.log("==================================");
+
+        return {
+
+            id: receipt.id,
+
+            status: receipt.status,
+
+            salePrice: receipt.salePrice,
+
+            currency: receipt.currency,
+
+            receiptNumber: receipt.receiptNumber,
+
+            completedAt: receipt.completedAt,
+
+            //-----------------------------------------
+            // Product
+            //-----------------------------------------
+
+            product: {
+
+                id:
+                    receipt.productItem.product.id,
+
+                name:
+                    receipt.productItem.product.name,
+
+                brand:
+                    receipt.productItem.product.brand,
+
+                imageUrl:
+                    receipt.productItem.product.imageUrl,
+
+                serialNumber:
+                    receipt.productItem.serialNumber,
+
+                barcode:
+                    receipt.productItem.barcode,
+
+            },
+
+            //-----------------------------------------
+            // Previous Owner
+            //-----------------------------------------
+
+            previousOwner: {
+
+                id:
+                    receipt.fromOwner.id,
+
+                name:
+                    "${receipt.fromOwner.firstName} ${receipt.fromOwner.lastName}",
+
+                email:
+                    receipt.fromOwner.email,
+
+            },
+
+            //-----------------------------------------
+            // New Owner
+            //-----------------------------------------
+
+            newOwner: {
+
+                id:
+                    receipt.toOwner.id,
+
+                name:
+                    "${receipt.toOwner.firstName} ${receipt.toOwner.lastName}",
+
+                email:
+                    receipt.toOwner.email,
+
+            },
+
+        };
+
+
+
+
+
+
+
+
     return transfer;
 
 }

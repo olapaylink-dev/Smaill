@@ -495,6 +495,8 @@ export const getTransfer = async (req, res) => {
 
             });
 
+        console.log("==================================");
+
         return {
 
             id: receipt.id,
