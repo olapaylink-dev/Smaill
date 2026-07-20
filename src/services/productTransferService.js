@@ -669,14 +669,14 @@ export async function getTransferDetails(
                     // New Owner
                     //------------------------------------
 
-                    // toOwner: {
-                    //     columns: {
-                    //         id: true,
-                    //         firstName: true,
-                    //         lastName: true,
-                    //         email: true,
-                    //     },
-                    // },
+                    toOwner: {
+                        columns: {
+                            id: true,
+                            firstName: true,
+                            lastName: true,
+                            email: true,
+                        },
+                    },
 
                     //------------------------------------
                     // Product Item
@@ -768,18 +768,18 @@ export async function getTransferDetails(
             // New Owner
             //-----------------------------------------
 
-            newOwner: {
+            // newOwner: {
 
-                id:
-                    receipt.toOwner.id,
+            //     id:
+            //         receipt.toOwner.id,
 
-                name:
-                    "${receipt.toOwner.firstName} ${receipt.toOwner.lastName}",
+            //     name:
+            //         "${receipt.toOwner.firstName} ${receipt.toOwner.lastName}",
 
-                email:
-                    receipt.toOwner.email,
+            //     email:
+            //         receipt.toOwner.email,
 
-            },
+            // },
 
         };
 
