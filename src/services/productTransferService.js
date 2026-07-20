@@ -757,7 +757,7 @@ export async function getTransferDetails(
                     receipt.fromOwner.id,
 
                 name:
-                    "${receipt.fromOwner.firstName} ${receipt.fromOwner.lastName}",
+                    `${receipt.fromOwner.firstName} ${receipt.fromOwner.lastName}`,
 
                 email:
                     receipt.fromOwner.email,
@@ -768,18 +768,18 @@ export async function getTransferDetails(
             // New Owner
             //-----------------------------------------
 
-            // newOwner: {
+            newOwner: {
 
-            //     id:
-            //         receipt.toOwner.id,
+                id:
+                    receipt?.toOwner?.id,
 
-            //     name:
-            //         "${receipt.toOwner.firstName} ${receipt.toOwner.lastName}",
+                name:
+                    `${receipt?.toOwner?.firstName} ${receipt?.toOwner?.lastName}`,
 
-            //     email:
-            //         receipt.toOwner.email,
+                email:
+                    receipt?.toOwner?.email,
 
-            // },
+            },
 
         };
 
