@@ -669,14 +669,14 @@ export async function getTransferDetails(
                     // New Owner
                     //------------------------------------
 
-                    toOwner: {
-                        columns: {
-                            id: true,
-                            firstName: true,
-                            lastName: true,
-                            email: true,
-                        },
-                    },
+                    // toOwner: {
+                    //     columns: {
+                    //         id: true,
+                    //         firstName: true,
+                    //         lastName: true,
+                    //         email: true,
+                    //     },
+                    // },
 
                     //------------------------------------
                     // Product Item
