@@ -705,7 +705,7 @@ export async function getTransferDetails(
 
             });
 
-        console.log("==================================");
+        console.log("==================================",receipt);
 
         return {
 
