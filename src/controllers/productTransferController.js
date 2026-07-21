@@ -9,6 +9,7 @@ import {
     getTransferHistory as getTransferHistoryService,
 
     getTransferDetails as getTransferDetailsService,
+    updateTransferProductItemStatus,
 
 } from "../services/productTransferService.js";
 
@@ -271,6 +272,42 @@ export async function getTransferDetails(
         const transfer =
             await getTransferDetailsService(
                 req.params.transferId,
+            );
+
+        return res.json({
+
+            success: true,
+
+            data: transfer,
+
+        });
+
+    } catch (e) {
+
+        return res.status(404).json({
+
+            success: false,
+
+            message: e.message,
+
+        });
+
+    }
+
+}
+
+export async function updateTransferDetails(
+    req,
+    res,
+) {
+
+    const {transferId} = req.body;
+
+    try {
+
+        const transfer =
+            await updateTransferProductItemStatus(
+                transferId,
             );
 
         return res.json({

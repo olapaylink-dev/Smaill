@@ -804,9 +804,7 @@ export async function getTransferDetails(
 export async function updateTransferProductItemStatus(
     transferId,
 ) {
-
-
-
+    
     const transfer =
         await db.query.productTransfers.findFirst({
 
@@ -847,7 +845,7 @@ export async function updateTransferProductItemStatus(
         .where(
             eq(
                 productItems.id,
-                transfer.productItemId,
+                transfer.productItemId.id,
             ),
         );
 

@@ -7,6 +7,7 @@ import {
     getTransferHistory,
     getTransferDetails,
     getTransfer,
+    updateTransferDetails,
 } from "../../src/controllers/productTransferController.js";
 import { authenticate } from "../middleware/authenticate.js";
 import { updateTransferProductItemStatus } from "../services/productTransferService.js";
@@ -81,7 +82,7 @@ router.get(
 router.post(
     "/:transferId",
     authenticate,
-    updateTransferProductItemStatus,
+    updateTransferDetails,
 );
 
 
