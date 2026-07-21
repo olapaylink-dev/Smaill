@@ -304,7 +304,7 @@ export async function getTransferDetails(
 
 export const acceptTransfer = async (req, res) => {
 
-    console.log("Accepting transfer");
+   // console.log("Accepting transfer");
 
     try {
 
@@ -322,10 +322,10 @@ export const acceptTransfer = async (req, res) => {
 
         } = req.body;
 
-        console.log("111111aaaaaaa  ", req.body);
+        //console.log("111111aaaaaaa  ", req.body);
         if (!transferToken) {
 
-            console.log("111111bbbbbbbb");
+            //console.log("111111bbbbbbbb");
             return res.status(400).json({
 
                 success: false,
@@ -336,7 +336,7 @@ export const acceptTransfer = async (req, res) => {
             });
 
         }
-        console.log("111111");
+        //console.log("111111");
         const result =
             await acceptTransferService({
 
@@ -355,7 +355,7 @@ export const acceptTransfer = async (req, res) => {
 
             });
 
-        console.log("222222");
+        //console.log("222222");
         return res.json({
 
             success: true,
@@ -370,7 +370,7 @@ export const acceptTransfer = async (req, res) => {
 
     catch (e) {
 
-        console.log("3333  ", e);
+       // console.log("3333  ", e);
         return res.status(400).json({
 
             success: false,
@@ -429,7 +429,7 @@ export const getTransfer = async (req, res) => {
 
         }
 
-        console.log(transfer);
+        //console.log(transfer);
 
 
         const receipt =
@@ -495,7 +495,7 @@ export const getTransfer = async (req, res) => {
 
             });
 
-        console.log("==================================");
+        //console.log("==================================");
 
         return {
 

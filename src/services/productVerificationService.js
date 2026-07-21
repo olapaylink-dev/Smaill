@@ -258,7 +258,7 @@ export async function verifyProduct({
 
     const product = resultt[0];
 
-    console.log("11111122222211111");
+    //console.log("11111122222211111");
     if (!product) {
 
         await db.insert(productScans).values({
@@ -308,7 +308,7 @@ export async function verifyProduct({
     //------------------------------------------------------
     // Existing Pending Transfer
     //------------------------------------------------------
-    console.log("1111114411111");
+    //console.log("1111114411111");
     let transfer =
         await db.query.productTransfers.findFirst({
 
@@ -336,7 +336,7 @@ export async function verifyProduct({
     //------------------------------------------------------
     // Create if none exists
     //------------------------------------------------------
-    console.log("1111115511111");
+    //console.log("1111115511111");
     if (!transfer) {
 
         const [created] =
@@ -375,7 +375,7 @@ export async function verifyProduct({
     //------------------------------------------------------
     // Save Verification Scan
     //------------------------------------------------------
-    console.log("1111166111111");
+    //console.log("1111166111111");
     await db.insert(productScans)
 
         .values({
@@ -411,7 +411,7 @@ export async function verifyProduct({
     //------------------------------------------------------
     // Increase Scan Count
     //------------------------------------------------------
-    console.log("1111177111111");
+    //console.log("1111177111111");
     await db.update(productItems)
 
         .set({
@@ -431,7 +431,7 @@ export async function verifyProduct({
     //------------------------------------------------------
     // Return
     //------------------------------------------------------
-    console.log("1111188111111");
+    //console.log("1111188111111");
     return {
 
         verified: true,

@@ -705,7 +705,7 @@ export async function getTransferDetails(
 
             });
 
-        console.log("==================================",receipt);
+        //console.log("==================================",receipt);
 
         return {
 
@@ -917,7 +917,7 @@ export async function updateTransferProductItemStatus(
 
             });
 
-        console.log("==================================",receipt);
+        //console.log("==================================",receipt);
 
         return {
 

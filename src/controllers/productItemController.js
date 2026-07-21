@@ -372,8 +372,8 @@ export async function getRecentScans(
                 req.user.id,
             );
 
-        console.log(scans);
-        console.log("000000000000000");
+        //console.log(scans);
+        //console.log("000000000000000");
 
         res.json({
             success: true,

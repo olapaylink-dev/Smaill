@@ -14,7 +14,7 @@ export const sendInvitationEmail = async ({
     const inviteUrl =
         `${process.env.APP_URL}/accept-invitation?token=${token}`;
 
-       console.log(email,organizationName,token,"++++++++++++++++++++");
+       //console.log(email,organizationName,token,"++++++++++++++++++++");
 
     const { data, error } =
         await resend.emails.send({
@@ -158,7 +158,7 @@ you can safely ignore this email.
 `,
         });
 
-       console.log("Email sent --------------", data);
+       //console.log("Email sent --------------", data);
 
     if (error) {
        // console.error(error);
