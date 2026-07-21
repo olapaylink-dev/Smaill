@@ -804,7 +804,9 @@ export async function getTransferDetails(
 export async function updateTransferProductItemStatus(
     transferId,
 ) {
-    
+
+    console.log("    wwwwwwwwwwwwwwwwwwwwwwwwwwww");
+
     const transfer =
         await db.query.productTransfers.findFirst({
 
@@ -828,7 +830,7 @@ export async function updateTransferProductItemStatus(
         );
 
     }
-
+console.log("    aaaaaaaaaaaaaaaazzzzzzzzzzzzzzzzzzz",transfer);
 
    const upd = await db.update(productItems)
         .set({
@@ -849,8 +851,8 @@ export async function updateTransferProductItemStatus(
             ),
         );
 
-
-        console.log(upd,"    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",transfer);
+console.log(upd,"    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",transfer);
+        
 
      const receipt =
             await db.query.productTransfers.findFirst({
