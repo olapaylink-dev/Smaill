@@ -852,7 +852,7 @@ export async function updateTransferProductItemStatus(
         );
 
 
-        console.log(upd,"    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",transfer);
+        console.log(upd,"    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",transfer);
 
      const receipt =
             await db.query.productTransfers.findFirst({
