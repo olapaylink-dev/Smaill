@@ -805,7 +805,7 @@ export async function updateTransferProductItemStatus(
     transferId,
 ) {
 
-    console.log("    wwwwwwwwwwwwwwwwwwwwwwwwwwww");
+    console.log("    wwwwwwwwwwwwwwwwwwwwwwwwwwww  ",transferId);
 
     const transfer =
         await db.query.productTransfers.findFirst({
