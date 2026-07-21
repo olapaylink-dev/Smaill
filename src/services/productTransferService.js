@@ -8,7 +8,7 @@ import {
 
 import {
     productItems,
-} from "../db/schemagit.ts";
+} from "../db/schema/product_items.ts";
 
 import {
     generateTransferToken,
@@ -852,7 +852,7 @@ export async function updateTransferProductItemStatus(
         );
 
 
-        console.log(upd,"    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",transfer);
+        console.log(upd,"    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",transfer);
 
      const receipt =
             await db.query.productTransfers.findFirst({
