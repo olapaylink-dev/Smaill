@@ -9,6 +9,7 @@ import {
     getTransfer,
 } from "../../src/controllers/productTransferController.js";
 import { authenticate } from "../middleware/authenticate.js";
+import { updateTransferProductItemStatus } from "../services/productTransferService.js";
 
 const router = express.Router();
 
@@ -75,6 +76,12 @@ router.get(
     "/:transferId",
     authenticate,
     getTransferDetails,
+);
+
+router.post(
+    "/:transferId",
+    authenticate,
+    updateTransferProductItemStatus,
 );
 
 
