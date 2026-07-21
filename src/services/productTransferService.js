@@ -832,7 +832,7 @@ export async function updateTransferProductItemStatus(
     }
 
 
-    await db.update(productItems)
+   const upd = await db.update(productItems)
         .set({
 
             // currentOwnerId: buyerId,
@@ -852,6 +852,7 @@ export async function updateTransferProductItemStatus(
         );
 
 
+        console.log(upd,"    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",transfer);
 
      const receipt =
             await db.query.productTransfers.findFirst({
