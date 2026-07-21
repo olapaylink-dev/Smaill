@@ -8,7 +8,7 @@ import {
 
 import {
     productItems,
-} from "../db/schema/product_items.ts";
+} from "../db/schemagit.ts";
 
 import {
     generateTransferToken,
