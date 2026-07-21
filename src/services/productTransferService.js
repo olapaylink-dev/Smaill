@@ -723,6 +723,16 @@ export async function getTransferDetails(
                         receipt.productItem.id,
                     ),
                 );
+
+
+           const res = await db.query.productItems.findFirst({
+                where: eq(
+                    productItems.id,
+                    receipt.productItem.id, // completed transfer id
+                ),
+            })
+
+            console.log(res,"   dddddddddddd");
         }
 
         console.log("==================================");
