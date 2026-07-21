@@ -639,9 +639,6 @@ export async function getTransferDetails(
     }
 
 
-
-
-
      const receipt =
             await db.query.productTransfers.findFirst({
 
@@ -704,6 +701,28 @@ export async function getTransferDetails(
                 },
 
             });
+
+            
+     if(receipt?.toOwner?.id){
+            const upd = await db.update(productItems)
+                .set({
+
+                    // currentOwnerId: buyerId,
+
+                    hasBeenTransferred: true,
+
+                    status: "SOLD",
+
+                    updatedAt: new Date(),
+
+                })
+                .where(
+                    eq(
+                        productItems.id,
+                        transfer.productItemId.id,
+                    ),
+                );
+        }
 
         //console.log("==================================",receipt);
 

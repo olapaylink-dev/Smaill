@@ -534,26 +534,7 @@ export const getTransfer = async (req, res) => {
 
         //console.log("==================================");
 
-        if(receipt?.toOwner?.id){
-            const upd = await db.update(productItems)
-                .set({
-
-                    // currentOwnerId: buyerId,
-
-                    hasBeenTransferred: true,
-
-                    status: "SOLD",
-
-                    updatedAt: new Date(),
-
-                })
-                .where(
-                    eq(
-                        productItems.id,
-                        transfer.productItemId.id,
-                    ),
-                );
-        }
+       
 
         return {
 

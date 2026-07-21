@@ -79,11 +79,11 @@ router.get(
     getTransferDetails,
 );
 
-router.post(
-    "/:transferId",
-    authenticate,
-    updateTransferDetails,
-);
+// router.post(
+//     "/:transferId",
+//     authenticate,
+//     updateTransferDetails,
+// );
 
 
 router.get(
