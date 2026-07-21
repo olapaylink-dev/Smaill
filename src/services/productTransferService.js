@@ -702,8 +702,9 @@ export async function getTransferDetails(
 
             });
 
-            
+
      if(receipt?.toOwner?.id){
+        console.log("==================================",receipt);
             const upd = await db.update(productItems)
                 .set({
 
@@ -719,12 +720,12 @@ export async function getTransferDetails(
                 .where(
                     eq(
                         productItems.id,
-                        transfer.productItemId.id,
+                        receipt.productItem.id,
                     ),
                 );
         }
 
-        //console.log("==================================",receipt);
+        console.log("==================================");
 
         return {
 
