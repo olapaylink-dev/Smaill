@@ -294,8 +294,10 @@ export const getProductItems = async (
         barcode: productItems.barcode,
         batchNumber:
           productItems.batchNumber,
-        currentOwnerId:
-          productItems.currentOwnerId,
+        currentOwnerId: productItems.currentOwnerId,
+        currentOwnerFirstName: users.firstName,
+        currentOwnerLastName: users.lastName,
+        currentOwnerEmail: users.email,
        // currentOwnerName: users.fullName,
         status: productItems.status,
         manufacturedAt:
