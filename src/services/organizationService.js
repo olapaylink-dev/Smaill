@@ -14,8 +14,8 @@ import {
 } from "../db/schema/product_items.ts";
 
 import {
-    organizationUsers,
-} from "../db/schema/organization_users.ts";
+    organizationMembers,
+} from "../db/schema/organization_members.ts";
 
 import {
     roles,
@@ -99,13 +99,13 @@ export async function getOrganizationDashboardSummary(
             })
 
             .from(
-                organizationUsers,
+                organizationMembers,
             )
 
             .where(
 
                 eq(
-                    organizationUsers.organizationId,
+                    organizationMembers.organizationId,
                     organizationId,
                 ),
 
