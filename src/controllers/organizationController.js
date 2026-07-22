@@ -16,6 +16,10 @@ import {
 import { fetchOrganizationRoles } from "../services/fetchOrganizationRoles.js";
 import { createOrganizationRole } from "../services/createOrganizationRole.js";
 import { fetchOrganizationProducts } from "../services/fetchOrganizationProducts.js";
+import {
+    getOrganizationDashboardSummary,
+} from "../services/organizationService.js";
+
 
 export async function createOrganization(req, res) {
   try {
@@ -564,3 +568,44 @@ export const getOrganizationProducts = async (
 
     }
 };
+
+
+export async function getOrganizationDashboard(
+    req,
+    res,
+) {
+
+    try {
+
+        const { organizationId } =
+            req.params;
+
+        const data =
+            await getOrganizationDashboardSummary(
+                organizationId,
+            );
+
+        return res.json({
+
+            success: true,
+
+            data,
+
+        });
+
+    } catch (e) {
+
+        console.error(e);
+
+        return res.status(500).json({
+
+            success: false,
+
+            message:
+                "Unable to load dashboard.",
+
+        });
+
+    }
+
+}
