@@ -170,7 +170,7 @@ export async function canTransferProduct(
 
     if (
         permissions.includes(
-            "TRANSFER_PRODUCT",
+            "product_items.transfer",
         )
     ) {
         return true;
