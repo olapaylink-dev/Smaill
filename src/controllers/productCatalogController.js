@@ -4,6 +4,7 @@ import { and, eq ,sql} from "drizzle-orm";
 import { generateEAN13 } from "../utils/barcode.js";
 import { organizations } from "../db/schema/organizations.ts";
 import { productItems } from "../db/schema/product_items.ts";
+import { fetchRecentScansHistory } from "../services/fetchRecentScansHistory.js";
 
 export const createProduct = async (req, res) => {
   try {
@@ -306,4 +307,48 @@ export const getOrganizationProducts = async (
           "Unable to load products.",
     });
   }
+};
+
+
+
+export const getRecentScansHistory = async (req, res) => {
+    try {
+
+        const {
+            page = 1,
+            limit = 20,
+            search = "",
+        } = req.query;
+
+        const scans = await fetchRecentScansHistory({
+
+            userId: req.user.id,
+
+            page: Number(page),
+
+            limit: Number(limit),
+
+            search,
+
+        });
+
+        return res.json({
+            success: true,
+            data: scans.data,
+            pagination: scans.pagination,
+        });
+
+    } catch (err) {
+
+        console.error(err);
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to load scan history.",
+
+        });
+
+    }
 };

@@ -3,6 +3,7 @@ import express from "express";
 import {
   createProduct,
   getMyProducts,
+  getRecentScansHistory,
 } from "../controllers/productCatalogController.js";
 import { authenticate } from "../middleware/authenticate.js";
 
@@ -16,7 +17,11 @@ router.get(
   getMyProducts,
 );
 
-
+router.get(
+    "/recent-scans",
+    authenticate,
+    getRecentScansHistory,
+);
 
 
 
