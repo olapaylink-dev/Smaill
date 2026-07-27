@@ -79,7 +79,7 @@ app.get(
 
 app.get("/.well-known/assetlinks.json", (req, res) => {
     res.sendFile(
-        path.join(process.cwd(), "assetlinks.json")
+        path.join(process.cwd(),"public", "assetlinks.json")
     );
 });
 
