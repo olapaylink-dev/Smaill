@@ -19,10 +19,20 @@ import employeeRoutes from "./src/routes/employeeRoutes.js";
 import invitationRoutes from "./src/routes/invitationRoute.js";
 import productTransferRoutes from "./src/routes/productTransferRoutes.js";
 import path from "path";
+import * as fs from "fs";
+
+
 
 dotenv.config();
 
 const app = express();
+
+// app.use((req, res, next) => {
+//     console.log("eeeeeeeeeeeeeeeeee")
+//   console.log(req.method, req.url);
+//   next();
+// });
+
 
 app.use(cors());
 
@@ -35,8 +45,12 @@ app.use(
 );
 
 
-
-
+// app.use(express.static(path.join(process.cwd(), "public")));
+app.use(
+  express.static(path.join(process.cwd(), "public"), {
+    dotfiles: "allow",
+  })
+);
 
 // app.use(
 //   "/.well-known",
@@ -58,7 +72,37 @@ app.use(
 
 // app.use(express.static(path.join(process.cwd(), "public")));
 
+
+
+
+
+
+
+// console.log("Current working directory:", process.cwd());
+
+// const publicPath = path.join(process.cwd(), "public");
+// const assetLinksPath = path.join(
+//   process.cwd(),
+//   "public",
+//   ".well-known",
+//   "assetlinks.json"
+// );
+
+// console.log("Public exists:", fs.existsSync(publicPath));
+// console.log("AssetLinks exists:", fs.existsSync(assetLinksPath));
+// console.log("AssetLinks path:", assetLinksPath);
+
+// console.log("---------------")
+// console.log(fs.readdirSync(path.join(process.cwd(), "public")));
+// console.log(fs.readdirSync(path.join(process.cwd(), "public", ".well-known")));
+
+
+
+
+
 const PORT = 3000;
+
+
 
 app.get("/", (req, res) => {
     res.send("Hello, Express!");
@@ -79,16 +123,21 @@ app.get(
     },
 );
 
-app.get("/.well-known/assetlinks.json", (req, res) => {
-  res.sendFile(
-    path.join(
-      process.cwd(),
-      "public",
-      ".well-known",
-      "assetlinks.json"
-    )
-  );
+app.get("/test", (req, res) => {
+  console.log("TEST ROUTE");
+  res.send("OK");
 });
+
+// app.get("/.well-known/assetlinks.json", (req, res) => {
+//   res.sendFile(
+//     path.join(
+//       process.cwd(),
+//       "public",
+//       ".well-known",
+//       "assetlinks.json"
+//     )
+//   );
+// });
 
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
