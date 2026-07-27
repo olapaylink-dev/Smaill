@@ -18,6 +18,7 @@ import organizationRoute from "./src/routes/organizationRoutes.js";
 import employeeRoutes from "./src/routes/employeeRoutes.js";
 import invitationRoutes from "./src/routes/invitationRoute.js";
 import productTransferRoutes from "./src/routes/productTransferRoutes.js";
+import path from "path";
 
 dotenv.config();
 
@@ -33,6 +34,14 @@ app.use(
   })
 );
 
+
+
+
+
+app.use(
+  "/.well-known",
+  express.static(path.join(process.cwd(), "public/.well-known"))
+);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", updUserHomeArea);
 app.use('/api/product',verify)

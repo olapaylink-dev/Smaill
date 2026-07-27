@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.smaillapp",
+      "sha256_cert_fingerprints": [
+        "C1:B1:1C:F4:37:71:2E:BB:AA:6B:43:CC:C5:05:A6:9A:AB:9B:CB:38:A3:E8:F4:1D:95:E3:3C:FC:A2:57:C7:5F"
+      ]
+    }
+  }
+]
