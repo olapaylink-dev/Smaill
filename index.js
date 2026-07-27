@@ -24,7 +24,7 @@ import path from "path";
 
 const app = express();
 
-app.use(express.static("public"));
+// app.use(express.static("public"));
 
 dotenv.config();
 
@@ -44,10 +44,10 @@ app.use(
 
 
 
-app.use(
-  "/.well-known",
-  express.static(path.join(process.cwd(), "public/.well-known"))
-);
+// app.use(
+//   "/.well-known",
+//   express.static(path.join(process.cwd(), "public/.well-known"))
+// );
 app.use("/api/auth", authRoutes);
 app.use("/api/users", updUserHomeArea);
 app.use('/api/product',verify)
