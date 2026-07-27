@@ -19,8 +19,6 @@ import employeeRoutes from "./src/routes/employeeRoutes.js";
 import invitationRoutes from "./src/routes/invitationRoute.js";
 import productTransferRoutes from "./src/routes/productTransferRoutes.js";
 import path from "path";
-import express from "express";
-import path from "path";
 
 const app = express();
 
