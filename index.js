@@ -20,10 +20,6 @@ import invitationRoutes from "./src/routes/invitationRoute.js";
 import productTransferRoutes from "./src/routes/productTransferRoutes.js";
 import path from "path";
 
-const app = express();
-
-// app.use(express.static("public"));
-
 dotenv.config();
 
 const app = express();
