@@ -56,6 +56,8 @@ app.use(
     productTransferRoutes,
 );
 
+app.use(express.static(path.join(process.cwd(), "public")));
+
 const PORT = 3000;
 
 app.get("/", (req, res) => {
@@ -77,11 +79,11 @@ app.get(
     },
 );
 
-app.get("/.well-known/assetlinks.json", (req, res) => {
-    res.sendFile(
-        path.join(process.cwd(),"public", "assetlinks.json")
-    );
-});
+// app.get("/.well-known/assetlinks.json", (req, res) => {
+//     res.sendFile(
+//         path.join(process.cwd(), "assetlinks.json")
+//     );
+// });
 
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
