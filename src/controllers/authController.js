@@ -210,6 +210,8 @@ export const googleLogin = async (req, res) => {
   try {
     const { idToken } = req.body;
 
+    console.log(idToken,"   pppppppppppppppppppppppppppp");
+
     if (!idToken) {
       return res.status(400).json({
         error: "Google token required",
@@ -271,6 +273,8 @@ export const googleLogin = async (req, res) => {
         expiresIn: "30d",
       }
     );
+
+    console.log(token,"   ppppppppp4444444444444ppppppppppppppppppp");
 
     return res.json({
       success: true,
