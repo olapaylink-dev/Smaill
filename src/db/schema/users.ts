@@ -58,6 +58,10 @@ export const users = pgTable("users", {
     .default("ACTIVE")
     .notNull(),
 
+  googleId: text("google_id"),
+  facebookId: text("facebook_id"),
+  authProvider: varchar("auth_provider", { length: 20 }),
+
   createdAt: timestamp("created_at", {
     withTimezone: true,
   })
