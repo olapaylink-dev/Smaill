@@ -293,6 +293,8 @@ export const facebookLogin = async (req, res) => {
 
         const { accessToken } = req.body;
 
+        console.log(accessToken,"   pppppppppppppppppppppppppppp");
+
         if (!accessToken) {
 
             return res.status(400).json({
@@ -342,6 +344,8 @@ export const facebookLogin = async (req, res) => {
                 expiresIn: "30d",
             }
         );
+
+        console.log(token);
 
         return res.json({
             success: true,
