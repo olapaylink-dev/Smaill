@@ -5,6 +5,8 @@ const router = express.Router();
 import {
   signup,
   login,
+  googleLogin,
+  facebookLogin,
 }  from '../controllers/authController.js';
 
 
@@ -16,5 +18,8 @@ import {
 router.post('/signup', signup);
 
 router.post('/login', login);
+
+router.post("/google", googleLogin);
+router.post("/facebook", facebookLogin);
 
 export default router;

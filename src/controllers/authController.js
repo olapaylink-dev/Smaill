@@ -6,6 +6,11 @@ import { db } from "../db/index.js";
 import { users } from "../db/schema.ts";
 import { eq } from "drizzle-orm";
 
+import { OAuth2Client } from "google-auth-library";
+
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+import axios from "axios";
+
 // ======================
 // SIGNUP
 // ======================
@@ -196,4 +201,162 @@ export const login = async (req, res) => {
       error: "Something went wrong",
     });
   }
+};
+
+
+
+
+export const googleLogin = async (req, res) => {
+  try {
+    const { idToken } = req.body;
+
+    if (!idToken) {
+      return res.status(400).json({
+        error: "Google token required",
+      });
+    }
+
+    const ticket = await client.verifyIdToken({
+      idToken,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+
+    const googleId = payload.sub;
+
+    const email = payload.email;
+
+    const name = payload.name;
+
+    const picture = payload.picture;
+
+    //---------------------------------------
+    // Find User
+    //---------------------------------------
+
+    let user = await db.query.users.findFirst({
+      where: eq(users.email, email),
+    });
+
+    //---------------------------------------
+    // Create user
+    //---------------------------------------
+
+    if (!user) {
+      const inserted = await db
+        .insert(users)
+        .values({
+          email,
+          fullName: name,
+          avatar: picture,
+          googleId,
+          authProvider: "google",
+        })
+        .returning();
+
+      user = inserted[0];
+    }
+
+    //---------------------------------------
+    // JWT
+    //---------------------------------------
+
+    const token = jwt.sign(
+      {
+        userId: user.userId,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "30d",
+      }
+    );
+
+    return res.json({
+      success: true,
+      token,
+      user,
+    });
+
+  } catch (err) {
+    console.error(err);
+
+    res.status(500).json({
+      error: "Google authentication failed",
+    });
+  }
+};
+
+export const facebookLogin = async (req, res) => {
+
+    try {
+
+        const { accessToken } = req.body;
+
+        if (!accessToken) {
+
+            return res.status(400).json({
+                error: "Facebook token required",
+            });
+
+        }
+
+        const response = await axios.get(
+            "https://graph.facebook.com/me",
+            {
+                params: {
+                    fields: "id,name,email,picture",
+                    access_token: accessToken,
+                },
+            }
+        );
+
+        const profile = response.data;
+
+        let user = await db.query.users.findFirst({
+            where: eq(users.email, profile.email),
+        });
+
+        if (!user) {
+
+            const inserted = await db
+                .insert(users)
+                .values({
+                    email: profile.email,
+                    fullName: profile.name,
+                    facebookId: profile.id,
+                    avatar: profile.picture?.data?.url,
+                    authProvider: "facebook",
+                })
+                .returning();
+
+            user = inserted[0];
+        }
+
+        const token = jwt.sign(
+            {
+                userId: user.userId,
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: "30d",
+            }
+        );
+
+        return res.json({
+            success: true,
+            token,
+            user,
+        });
+
+    } catch (err) {
+
+        console.error(err);
+
+        return res.status(500).json({
+            error: "Facebook authentication failed",
+        });
+
+    }
+
 };
