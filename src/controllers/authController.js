@@ -275,7 +275,8 @@ export const googleLogin = async (req, res) => {
 
     const token = jwt.sign(
       {
-        userId: user.userId,
+        id:user.id,
+        email: user.email,
       },
       process.env.JWT_SECRET,
       {
