@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 
 import { db } from "../db/index.js";
 import { users } from "../db/schema.ts";
-import { verifyProduct } from "../services/productVerificationService.js";
+import { verifyProduct, verifyProductItem } from "../services/productVerificationService.js";
 
 // export const verify = async (req, res) => {
 //   try {
@@ -134,6 +134,71 @@ export const verify = async (req, res) => {
         }
 
         const result = await verifyProduct({
+
+            verificationCode,
+
+            sellerId: req.user.id,
+
+            ipAddress,
+
+            latitude,
+
+            longitude,
+
+            deviceInfo,
+
+        });
+
+        return res.status(200).json({
+
+            success: true,
+
+            message: "Product verified.",
+
+            data: result,
+
+        });
+
+    } catch (e) {
+
+        console.log(e);
+        return res.status(400).json({
+
+            success: false,
+
+            message: e.message,
+
+        });
+
+    }
+
+};
+
+
+export const verifyProductItm = async (req, res) => {
+
+    try {
+
+        const {
+            verificationCode,
+            ipAddress,
+            latitude,
+            longitude,
+            deviceInfo,
+        } = req.body;
+
+        console.log(req.body,"    zzzzzzzzzzzzzzzzzzzzzzzz   ");
+
+        if (!verificationCode) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Verification code is required",
+            });
+
+        }
+
+        const result = await verifyProductItem({
 
             verificationCode,
 

@@ -459,3 +459,105 @@ export async function verifyProduct({
     };
 
 }
+
+
+export async function verifyProductItem({
+    verificationCode,
+    scannerId,
+    latitude,
+    longitude,
+    ipAddress,
+    deviceInfo,
+}) {
+    //------------------------------------------------------
+    // Find Product
+    //------------------------------------------------------
+
+    const result = await db
+        .select({
+            id: productItems.id,
+            productId: productItems.productId,
+            currentOwnerId: productItems.currentOwnerId,
+            serialNumber: productItems.serialNumber,
+            verificationCode: productItems.verificationCode,
+            status: productItems.status,
+            totalScans: productItems.totalScans,
+            manufacturedAt: productItems.manufacturedAt,
+            expiresAt: productItems.expiresAt,
+
+            product: productCatalog,
+        })
+        .from(productItems)
+        .leftJoin(
+            productCatalog,
+            eq(productItems.productId, productCatalog.id)
+        )
+        .where(
+            eq(
+                productItems.verificationCode,
+                verificationCode
+            )
+        )
+        .limit(1);
+
+    const product = result[0];
+
+    //------------------------------------------------------
+    // Product Not Found
+    //------------------------------------------------------
+
+    if (!product) {
+        await db.insert(productScans).values({
+            scannedCode: verificationCode,
+            scannedBy: scannerId ?? null,
+            result: "NOT_FOUND",
+            source: "RETAILER",
+            latitude,
+            longitude,
+            ipAddress,
+            deviceInfo,
+        });
+
+        throw new Error("Product not found.");
+    }
+
+    //------------------------------------------------------
+    // Save Verification Scan
+    //------------------------------------------------------
+
+    await db.insert(productScans).values({
+        productItemId: product.id,
+        scannedBy: scannerId ?? null,
+        scannedCode: verificationCode,
+        result: "GENUINE",
+        source: "RETAILER",
+        latitude,
+        longitude,
+        ipAddress,
+        deviceInfo,
+
+        isOwnerAtScan:
+            scannerId != null &&
+            scannerId === product.currentOwnerId,
+    });
+
+    //------------------------------------------------------
+    // Increase Scan Count
+    //------------------------------------------------------
+
+    await db
+        .update(productItems)
+        .set({
+            totalScans: product.totalScans + 1,
+        })
+        .where(eq(productItems.id, product.id));
+
+    //------------------------------------------------------
+    // Return
+    //------------------------------------------------------
+
+    return {
+        verified: true,
+        product,
+    };
+}

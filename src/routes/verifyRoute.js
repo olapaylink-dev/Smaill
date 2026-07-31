@@ -3,7 +3,8 @@ import express from 'express';
 const router = express.Router();
 
 import {
-  verify
+  verify,
+  verifyProductItm
 }  from '../controllers/verifyController.js';
 import { authenticate } from '../middleware/authenticate.js';
 
@@ -13,6 +14,12 @@ router.post(
   '/verify',
   authenticate,
    verify
+  );
+
+  router.post(
+  '/verifyProductItm',
+  authenticate,
+   verifyProductItm
   );
 
 export default router;
