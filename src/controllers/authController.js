@@ -1,15 +1,14 @@
 import bcrypt from "bcrypt";
 import { v4 as uuidv4 } from "uuid";
 import jwt from "jsonwebtoken";
-
 import { db } from "../db/index.js";
 import { users } from "../db/schema.ts";
 import { eq } from "drizzle-orm";
-
 import { OAuth2Client } from "google-auth-library";
-
-const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 import axios from "axios";
+import { resend } from "../config/resend.js";
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
 
 // ======================
 // SIGNUP
@@ -374,4 +373,147 @@ export const facebookLogin = async (req, res) => {
 
     }
 
+};
+
+
+
+
+
+
+
+
+
+
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Email is required",
+      });
+    }
+
+    const user = await db.query.users.findFirst({
+      where: eq(users.email, email),
+    });
+
+    // Don't reveal if email exists
+    if (!user) {
+      return res.json({
+        success: true,
+        message:
+          "If an account exists with this email, a password reset link has been sent.",
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        userId: user.id,
+        type: "password_reset",
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "30m",
+      }
+    );
+
+    const resetUrl = `${process.env.APP_URL}/reset-password?token=${token}`;
+
+    await resend.emails.send({
+      from: process.env.FROM_EMAIL,
+      to: email,
+      subject: "Reset your password",
+      html: `
+      <div style="font-family:Arial,sans-serif">
+        <h2>Password Reset</h2>
+
+        <p>Hello ${user.firstName},</p>
+
+        <p>You requested to reset your password.</p>
+
+        <p>
+          <a
+            href="${resetUrl}"
+            style="
+                background:#2563eb;
+                color:#fff;
+                padding:12px 22px;
+                text-decoration:none;
+                border-radius:6px;
+            "
+          >
+            Reset Password
+          </a>
+        </p>
+
+        <p>This link expires in <b>30 minutes</b>.</p>
+
+        <p>If you didn't request this, ignore this email.</p>
+      </div>
+      `,
+    });
+
+    return res.json({
+      success: true,
+      message:
+        "If an account exists with this email, a password reset link has been sent.",
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to send reset email",
+    });
+  }
+};
+
+
+export const resetPassword = async (req, res) => {
+  try {
+    const { token, password } = req.body;
+
+    if (!token || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Token and password are required",
+      });
+    }
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    if (decoded.type !== "password_reset") {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid token",
+      });
+    }
+
+    const hash = await bcrypt.hash(password, 10);
+
+    await db
+      .update(users)
+      .set({
+        passwordHash: hash,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, decoded.userId));
+
+    return res.json({
+      success: true,
+      message: "Password updated successfully.",
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(400).json({
+      success: false,
+      message: "Invalid or expired reset token.",
+    });
+  }
 };

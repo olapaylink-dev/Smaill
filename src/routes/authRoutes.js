@@ -7,6 +7,8 @@ import {
   login,
   googleLogin,
   facebookLogin,
+  forgotPassword,
+  resetPassword,
 }  from '../controllers/authController.js';
 
 
@@ -21,5 +23,8 @@ router.post('/login', login);
 
 router.post("/google", googleLogin);
 router.post("/facebook", facebookLogin);
+
+router.post("/forgot-password", forgotPassword);
+router.post("/reset-password", resetPassword);
 
 export default router;

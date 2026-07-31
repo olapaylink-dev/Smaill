@@ -180,7 +180,7 @@ export async function sendPasswordResetLink(email,resetLink) {
     const dat = 
       {
       //from: 'Shindeeg <onboarding@resend.dev>',
-      from: 'Smaill <smaill@joedive.com.ng>',
+      from: process.env.FROM_EMAIL,
       to: [email],
       subject: "Reset your password",
       react: ResetPasswordTemplate({ resetLink }),
