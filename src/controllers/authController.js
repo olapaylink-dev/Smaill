@@ -6,10 +6,13 @@ import { users } from "../db/schema.ts";
 import { eq } from "drizzle-orm";
 import { OAuth2Client } from "google-auth-library";
 import axios from "axios";
-import { resend } from "../config/resend.js";
+// import { resend } from "../config/resend.js";
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
+import { Resend } from "resend";
+import dotenv from "dotenv";
 
+dotenv.config();
 // ======================
 // SIGNUP
 // ======================
@@ -421,6 +424,7 @@ export const forgotPassword = async (req, res) => {
 
     const resetUrl = `${process.env.APP_URL}/reset-password?token=${token}`;
 
+    const resend = new Resend(process.env.RESEND_API_KEY);
     await resend.emails.send({
       from: process.env.FROM_EMAIL,
       to: email,
