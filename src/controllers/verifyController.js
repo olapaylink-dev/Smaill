@@ -122,7 +122,7 @@ export const verify = async (req, res) => {
             deviceInfo,
         } = req.body;
 
-        console.log(req.body,"    zzzzzzzzzzzzzzzzzzzzzzzz");
+        console.log(req.body,"    zzzzzzzzzzzzzzzzzzzzzzzz   ",req.user.id);
 
         if (!verificationCode) {
 
