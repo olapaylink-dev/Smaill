@@ -38,7 +38,7 @@ export const users = pgTable("users", {
 
   phone: varchar("phone", { length: 20 }).unique(),
 
-  passwordHash: text("password_hash").notNull(),
+  passwordHash: text("password_hash").default(""),
 
   avatar: text("avatar"),
 
