@@ -229,7 +229,13 @@ export const googleLogin = async (req, res) => {
 
     const email = payload.email;
 
-    const name = payload.name;
+    const name = payload.name?.trim() || "";
+
+    const nameParts = name.split(/\s+/);
+
+    const firstName = nameParts.shift() || "";
+
+    const lastName = nameParts.join(" ");
 
     const picture = payload.picture;
 
@@ -250,7 +256,8 @@ export const googleLogin = async (req, res) => {
         .insert(users)
         .values({
           email,
-          fullName: name,
+          firstName,
+          lastName,
           avatar: picture,
           googleId,
           authProvider: "google",
