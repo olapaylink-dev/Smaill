@@ -122,6 +122,8 @@ export const verify = async (req, res) => {
             deviceInfo,
         } = req.body;
 
+        console.log(req.body,"    zzzzzzzzzzzzzzzzzzzzzzzz");
+
         if (!verificationCode) {
 
             return res.status(400).json({

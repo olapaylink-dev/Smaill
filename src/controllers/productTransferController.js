@@ -301,7 +301,7 @@ export async function updateTransferDetails(
     res,
 ) {
 
-    const {transferId} = req.body;
+    const { transferId } = req.body;
 
     try {
 
@@ -341,7 +341,7 @@ export async function updateTransferDetails(
 
 export const acceptTransfer = async (req, res) => {
 
-   // console.log("Accepting transfer");
+    // console.log("Accepting transfer");
 
     try {
 
@@ -407,7 +407,7 @@ export const acceptTransfer = async (req, res) => {
 
     catch (e) {
 
-       // console.log("3333  ", e);
+        // console.log("3333  ", e);
         return res.status(400).json({
 
             success: false,
@@ -534,7 +534,7 @@ export const getTransfer = async (req, res) => {
 
         //console.log("==================================");
 
-       
+
 
         return {
 
