@@ -1,5 +1,5 @@
 import { db } from "../db/index.js";
-import { users } from "../db/schema.js";
+import { users } from "../db/schema.ts";
 import { desc } from "drizzle-orm";
 
 export async function getUsers(req, res) {
