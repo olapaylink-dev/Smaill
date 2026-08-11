@@ -20,8 +20,7 @@ import invitationRoutes from "./src/routes/invitationRoute.js";
 import productTransferRoutes from "./src/routes/productTransferRoutes.js";
 import path from "path";
 import * as fs from "fs";
-
-
+import usersRouter from "./src/routes/usersRoutes.js";
 
 dotenv.config();
 
@@ -69,6 +68,8 @@ app.use(
     "/api/transfers",
     productTransferRoutes,
 );
+
+app.use("/api/users", usersRouter);
 
 // app.use(express.static(path.join(process.cwd(), "public")));
 
