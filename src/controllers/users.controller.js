@@ -3,6 +3,8 @@ import { users } from "../db/schema.ts";
 import { desc } from "drizzle-orm";
 
 export async function getUsers(req, res) {
+
+    console.log("Feting ====");
   try {
     const result = await db
       .select({
@@ -22,6 +24,7 @@ export async function getUsers(req, res) {
       .from(users)
       .orderBy(desc(users.createdAt));
 
+      console.log(result);
     return res.status(200).json({
       success: true,
       count: result.length,
