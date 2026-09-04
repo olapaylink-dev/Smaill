@@ -66,7 +66,7 @@ export async function createTransfer({
 
     if (!product) {
         throw new Error(
-            "Product not found.",
+            "Product not found. Transfer",
         );
     }
 
@@ -295,7 +295,7 @@ export async function acceptTransfer({
 
     if (!product) {
         throw new Error(
-            "Product not found.",
+            "Product not found. Transfer",
         );
     }
 
@@ -704,7 +704,7 @@ export async function getTransferDetails(
 
 
      if(receipt?.toOwner?.id){
-        console.log("==================================",receipt);
+        //console.log("==================================",receipt);
             const upd = await db.update(productItems)
                 .set({
 
@@ -732,10 +732,10 @@ export async function getTransferDetails(
                 ),
             })
 
-            console.log(res,"   dddddddddddd");
+            //console.log(res,"   dddddddddddd");
         }
 
-        console.log("==================================");
+        //console.log("==================================");
 
         return {
 

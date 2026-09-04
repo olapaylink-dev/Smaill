@@ -286,7 +286,7 @@ export async function verifyProduct({
         });
 
         throw new Error(
-            "Product not found.",
+            "Product not found. verification",
         );
 
     }
