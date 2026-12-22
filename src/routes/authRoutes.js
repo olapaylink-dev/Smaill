@@ -9,8 +9,10 @@ import {
   facebookLogin,
   forgotPassword,
   resetPassword,
-}  from '../controllers/authController.js';
+  getMe,
+} from '../controllers/authController.js';
 
+import { authenticate } from '../middleware/authenticate.js';
 
 // FULL ROUTES:
 //
@@ -20,6 +22,7 @@ import {
 router.post('/signup', signup);
 
 router.post('/login', login);
+router.get('/me', authenticate, getMe);
 
 router.post("/google", googleLogin);
 router.post("/facebook", facebookLogin);

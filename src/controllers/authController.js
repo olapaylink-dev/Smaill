@@ -522,3 +522,59 @@ export const resetPassword = async (req, res) => {
     });
   }
 };
+
+// ======================
+// GET CURRENT USER PROFILE
+// ======================
+
+export const getMe = async (req, res) => {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthenticated.",
+      });
+    }
+
+    const [user] = await db
+      .select({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        email: users.email,
+        phone: users.phone,
+        avatar: users.avatar,
+        emailVerified: users.emailVerified,
+        phoneVerified: users.phoneVerified,
+        systemRole: users.systemRole,
+        status: users.status,
+        authProvider: users.authProvider,
+        createdAt: users.createdAt,
+        updatedAt: users.updatedAt,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      user,
+    });
+  } catch (err) {
+    console.error("GET CURRENT USER ERROR:", err);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to retrieve user profile.",
+    });
+  }
+};
