@@ -3,8 +3,6 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export const sendInvitationEmail = async ({
     email,
     organizationName,
@@ -15,6 +13,12 @@ export const sendInvitationEmail = async ({
         `${process.env.APP_URL}/accept-invitation?token=${token}`;
 
        //console.log(email,organizationName,token,"++++++++++++++++++++");
+
+       if (!process.env.RESEND_API_KEY) {
+            throw new Error("RESEND_API_KEY is not configured.");
+        }
+
+        const resend = new Resend(process.env.RESEND_API_KEY);
 
     const { data, error } =
         await resend.emails.send({
@@ -177,6 +181,13 @@ you can safely ignore this email.
 export async function sendPasswordResetLink(email,resetLink) {
 
    try {
+
+    if (!process.env.RESEND_API_KEY) {
+        throw new Error("RESEND_API_KEY is not configured.");
+    }
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
     const dat = 
       {
       //from: 'Shindeeg <onboarding@resend.dev>',

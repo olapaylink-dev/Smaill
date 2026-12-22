@@ -1,4 +1,5 @@
-import { and,or, eq } from "drizzle-orm";
+
+import { and, or, eq, gt } from "drizzle-orm";
 
 import { db } from "../db/index.js";
 
@@ -303,117 +304,87 @@ export async function acceptTransfer({
     // Transaction
     //------------------------------------------------------
 
+
     await db.transaction(async (tx) => {
 
-        //---------------------------------------------
-        // Update Product Owner
-        //---------------------------------------------
-
-        await tx
+        // 1. Transfer ownership only if the sender still owns the product.
+        const ownershipUpdate = await tx
             .update(productItems)
             .set({
-
-                currentOwnerId:
-                    buyerId,
-
-                readyForTransfer:
-                    false,
-
-                hasBeenTransferred:
-                    true,
-
+                currentOwnerId: buyerId,
+                hasBeenTransferred: true,
+                updatedAt: new Date(),
             })
             .where(
-                eq(
-                    productItems.id,
-                    product.id,
+                and(
+                    eq(productItems.id, product.id),
+                    eq(productItems.currentOwnerId, transfer.fromOwnerId),
                 ),
+            )
+            .returning({
+                id: productItems.id,
+            });
+
+        if (ownershipUpdate.length === 0) {
+            throw new Error(
+                "Ownership has changed. This transfer can no longer be accepted.",
             );
+        }
 
-        //---------------------------------------------
-        // Complete Transfer
-        //---------------------------------------------
+        // 2. Complete the transfer only if it is still pending.
+        const acceptedAt = new Date();
 
-        await tx
+        const transferUpdate = await tx
             .update(productTransfers)
             .set({
-
-                toOwnerId:
-                    buyerId,
-
-                acceptedBy:
-                    buyerId,
-
-                status:
-                    "COMPLETED",
-
-                completedAt:
-                    new Date(),
-
+                toOwnerId: buyerId,
+                acceptedBy: buyerId,
+                status: "COMPLETED",
+                completedAt: acceptedAt,
+                updatedAt: acceptedAt,
             })
             .where(
-                eq(
-                    productTransfers.id,
-                    transfer.id,
+                and(
+                    eq(productTransfers.id, transfer.id),
+                    eq(productTransfers.status, "PENDING"),
+                    gt(productTransfers.expiresAt, acceptedAt),
                 ),
+            )
+            .returning({
+                id: productTransfers.id,
+            });
+
+        if (transferUpdate.length === 0) {
+            throw new Error(
+                "Transfer has expired or is no longer available.",
             );
+        }
 
-        //---------------------------------------------
-        // Increase Scan Count
-        //---------------------------------------------
-
+        // 3. Increase product scan count.
         await tx
             .update(productItems)
             .set({
-
-                totalScans:
-                    sql`${productItems.totalScans} + 1`,
-
+                totalScans: sql`${productItems.totalScans} + 1`,
             })
             .where(
-                eq(
-                    productItems.id,
-                    product.id,
-                ),
+                eq(productItems.id, product.id),
             );
 
-        //---------------------------------------------
-        // Record Scan
-        //---------------------------------------------
-
+        // 4. Record the successful custody transfer scan.
         await tx
             .insert(productScans)
             .values({
-
-                productItemId:
-                    product.id,
-
-                scannedBy:
-                    buyerId,
-
-                scannedCode:
-                    transfer.transferToken,
-
-                result:
-                    "GENUINE",
-
-                source:
-                    "CUSTOMER",
-
+                productItemId: product.id,
+                scannedBy: buyerId,
+                scannedCode: transfer.transferToken,
+                result: "GENUINE",
+                source: "CUSTOMER",
                 latitude,
-
                 longitude,
-
                 ipAddress,
-
                 deviceInfo,
-
-                isOwnerAtScan:
-                    true,
-
-                notes:
-                    "Ownership transferred successfully.",
-
+                isOwnerAtScan: true,
+                notes: "Ownership transferred successfully.",
             });
 
     });
@@ -536,7 +507,7 @@ export async function cancelTransfer({
         .update(productItems)
         .set({
 
-            readyForTransfer: false,
+            // readyForTransfer: false,
 
         })
         .where(
@@ -639,59 +610,57 @@ export async function getTransferDetails(
     }
 
 
-     const receipt =
-            await db.query.productTransfers.findFirst({
+    const receipt =
+        await db.query.productTransfers.findFirst({
 
-                where: eq(
-                    productTransfers.id,
-                    transfer.id, // completed transfer id
-                ),
+            where: eq(
+                productTransfers.id,
+                transfer.id, // completed transfer id
+            ),
 
-                with: {
+            with: {
 
-                    //------------------------------------
-                    // Previous Owner
-                    //------------------------------------
+                //------------------------------------
+                // Previous Owner
+                //------------------------------------
 
-                    fromOwner: {
-                        columns: {
-                            id: true,
-                            firstName: true,
-                            lastName: true,
-                            email: true,
-                        },
+                fromOwner: {
+                    columns: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                        email: true,
                     },
+                },
 
-                    //------------------------------------
-                    // New Owner
-                    //------------------------------------
+                //------------------------------------
+                // New Owner
+                //------------------------------------
 
-                    toOwner: {
-                        columns: {
-                            id: true,
-                            firstName: true,
-                            lastName: true,
-                            email: true,
-                        },
+                toOwner: {
+                    columns: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                        email: true,
                     },
+                },
 
-                    //------------------------------------
-                    // Product Item
-                    //------------------------------------
+                //------------------------------------
+                // Product Item
+                //------------------------------------
 
-                    productItem: {
+                productItem: {
 
-                        with: {
+                    with: {
 
-                            product: {
+                        product: {
 
-                                columns: {
-                                    id: true,
-                                    name: true,
-                                    brand: true,
-                                    imageUrl: true,
-                                },
-
+                            columns: {
+                                id: true,
+                                name: true,
+                                brand: true,
+                                imageUrl: true,
                             },
 
                         },
@@ -700,118 +669,120 @@ export async function getTransferDetails(
 
                 },
 
-            });
-
-
-     if(receipt?.toOwner?.id){
-        //console.log("==================================",receipt);
-            const upd = await db.update(productItems)
-                .set({
-
-                    // currentOwnerId: buyerId,
-
-                    hasBeenTransferred: true,
-
-                    status: "SOLD",
-
-                    updatedAt: new Date(),
-
-                })
-                .where(
-                    eq(
-                        productItems.id,
-                        receipt.productItem.id,
-                    ),
-                );
-
-
-           const res = await db.query.productItems.findFirst({
-                where: eq(
-                    productItems.id,
-                    receipt.productItem.id, // completed transfer id
-                ),
-            })
-
-            //console.log(res,"   dddddddddddd");
-        }
-
-        //console.log("==================================");
-
-        return {
-
-            id: receipt.id,
-
-            status: receipt.status,
-
-            salePrice: receipt.salePrice,
-
-            currency: receipt.currency,
-
-            receiptNumber: receipt.receiptNumber,
-
-            completedAt: receipt.completedAt,
-
-            //-----------------------------------------
-            // Product
-            //-----------------------------------------
-
-            product: {
-
-                id:
-                    receipt.productItem.product.id,
-
-                name:
-                    receipt.productItem.product.name,
-
-                brand:
-                    receipt.productItem.product.brand,
-
-                imageUrl:
-                    receipt.productItem.product.imageUrl,
-
-                serialNumber:
-                    receipt.productItem.serialNumber,
-
-                barcode:
-                    receipt.productItem.barcode,
-
             },
 
-            //-----------------------------------------
-            // Previous Owner
-            //-----------------------------------------
+        });
 
-            previousOwner: {
 
-                id:
-                    receipt.fromOwner.id,
+    //  if(receipt?.toOwner?.id){
+    //     //console.log("==================================",receipt);
+    //         const upd = await db.update(productItems)
+    //             .set({
 
-                name:
-                    `${receipt.fromOwner.firstName} ${receipt.fromOwner.lastName}`,
+    //                 // currentOwnerId: buyerId,
 
-                email:
-                    receipt.fromOwner.email,
+    //                 hasBeenTransferred: true,
 
-            },
+    //                 status: "SOLD",
 
-            //-----------------------------------------
-            // New Owner
-            //-----------------------------------------
+    //                 updatedAt: new Date(),
 
-            newOwner: {
+    //             })
+    //             .where(
+    //                 eq(
+    //                     productItems.id,
+    //                     receipt.productItem.id,
+    //                 ),
+    //             );
 
-                id:
-                    receipt?.toOwner?.id,
 
-                name:
-                    `${receipt?.toOwner?.firstName} ${receipt?.toOwner?.lastName}`,
+    //        const res = await db.query.productItems.findFirst({
+    //             where: eq(
+    //                 productItems.id,
+    //                 receipt.productItem.id, // completed transfer id
+    //             ),
+    //         })
 
-                email:
-                    receipt?.toOwner?.email,
+    //         //console.log(res,"   dddddddddddd");
+    //     }
 
-            },
+    //console.log("==================================");
 
-        };
+    return {
+
+        id: receipt.id,
+
+        status: receipt.status,
+
+        salePrice: receipt.salePrice,
+
+        currency: receipt.currency,
+
+        receiptNumber: receipt.receiptNumber,
+
+        completedAt: receipt.completedAt,
+
+        //-----------------------------------------
+        // Product
+        //-----------------------------------------
+
+        product: {
+
+            id:
+                receipt.productItem.product.id,
+
+            name:
+                receipt.productItem.product.name,
+
+            brand:
+                receipt.productItem.product.brand,
+
+            imageUrl:
+                receipt.productItem.product.imageUrl,
+
+            serialNumber:
+                receipt.productItem.serialNumber,
+
+            barcode:
+                receipt.productItem.barcode,
+
+        },
+
+        //-----------------------------------------
+        // Previous Owner
+        //-----------------------------------------
+
+        previousOwner: {
+
+            id:
+                receipt.fromOwner.id,
+
+            name:
+                `${receipt.fromOwner.firstName} ${receipt.fromOwner.lastName}`,
+
+            email:
+                receipt.fromOwner.email,
+
+        },
+
+        //-----------------------------------------
+        // New Owner
+        //-----------------------------------------
+
+        newOwner: {
+
+            id:
+                receipt?.toOwner?.id,
+
+            name:
+                `${receipt?.toOwner?.firstName} ${receipt?.toOwner?.lastName}`,
+
+            email:
+                receipt?.toOwner?.email,
+
+        },
+
+    };
 
 
 
@@ -835,7 +806,7 @@ export async function updateTransferProductItemStatus(
     transferId,
 ) {
 
-    console.log("    wwwwwwwwwwwwwwwwwwwwwwwwwwww  ",transferId);
+    console.log("    wwwwwwwwwwwwwwwwwwwwwwwwwwww  ", transferId);
 
     const transfer =
         await db.query.productTransfers.findFirst({
@@ -860,83 +831,58 @@ export async function updateTransferProductItemStatus(
         );
 
     }
-console.log("    aaaaaaaaaaaaaaaazzzzzzzzzzzzzzzzzzz",transfer);
 
-   const upd = await db.update(productItems)
-        .set({
+    const receipt =
+        await db.query.productTransfers.findFirst({
 
-            // currentOwnerId: buyerId,
-
-            hasBeenTransferred: true,
-
-            status: "SOLD",
-
-            updatedAt: new Date(),
-
-        })
-        .where(
-            eq(
-                productItems.id,
-                transfer.productItemId.id,
+            where: eq(
+                productTransfers.id,
+                transfer.id, // completed transfer id
             ),
-        );
 
-console.log(upd,"    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",transfer);
-        
+            with: {
 
-     const receipt =
-            await db.query.productTransfers.findFirst({
+                //------------------------------------
+                // Previous Owner
+                //------------------------------------
 
-                where: eq(
-                    productTransfers.id,
-                    transfer.id, // completed transfer id
-                ),
-
-                with: {
-
-                    //------------------------------------
-                    // Previous Owner
-                    //------------------------------------
-
-                    fromOwner: {
-                        columns: {
-                            id: true,
-                            firstName: true,
-                            lastName: true,
-                            email: true,
-                        },
+                fromOwner: {
+                    columns: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                        email: true,
                     },
+                },
 
-                    //------------------------------------
-                    // New Owner
-                    //------------------------------------
+                //------------------------------------
+                // New Owner
+                //------------------------------------
 
-                    toOwner: {
-                        columns: {
-                            id: true,
-                            firstName: true,
-                            lastName: true,
-                            email: true,
-                        },
+                toOwner: {
+                    columns: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                        email: true,
                     },
+                },
 
-                    //------------------------------------
-                    // Product Item
-                    //------------------------------------
+                //------------------------------------
+                // Product Item
+                //------------------------------------
 
-                    productItem: {
+                productItem: {
 
-                        with: {
+                    with: {
 
-                            product: {
+                        product: {
 
-                                columns: {
-                                    id: true,
-                                    name: true,
-                                    brand: true,
-                                    imageUrl: true,
-                                },
-
+                            columns: {
+                                id: true,
+                                name: true,
+                                brand: true,
+                                imageUrl: true,
                             },
 
                         },
@@ -945,94 +891,90 @@ console.log(upd,"    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",transfe
 
                 },
 
-            });
-
-        //console.log("==================================",receipt);
-
-        return {
-
-            id: receipt.id,
-
-            status: receipt.status,
-
-            salePrice: receipt.salePrice,
-
-            currency: receipt.currency,
-
-            receiptNumber: receipt.receiptNumber,
-
-            completedAt: receipt.completedAt,
-
-            //-----------------------------------------
-            // Product
-            //-----------------------------------------
-
-            product: {
-
-                id:
-                    receipt.productItem.product.id,
-
-                name:
-                    receipt.productItem.product.name,
-
-                brand:
-                    receipt.productItem.product.brand,
-
-                imageUrl:
-                    receipt.productItem.product.imageUrl,
-
-                serialNumber:
-                    receipt.productItem.serialNumber,
-
-                barcode:
-                    receipt.productItem.barcode,
-
             },
 
-            //-----------------------------------------
-            // Previous Owner
-            //-----------------------------------------
+        });
 
-            previousOwner: {
+    //console.log("==================================",receipt);
 
-                id:
-                    receipt.fromOwner.id,
+    return {
 
-                name:
-                    `${receipt.fromOwner.firstName} ${receipt.fromOwner.lastName}`,
+        id: receipt.id,
 
-                email:
-                    receipt.fromOwner.email,
+        status: receipt.status,
 
-            },
+        salePrice: receipt.salePrice,
 
-            //-----------------------------------------
-            // New Owner
-            //-----------------------------------------
+        currency: receipt.currency,
 
-            newOwner: {
+        receiptNumber: receipt.receiptNumber,
 
-                id:
-                    receipt?.toOwner?.id,
+        completedAt: receipt.completedAt,
 
-                name:
-                    `${receipt?.toOwner?.firstName} ${receipt?.toOwner?.lastName}`,
+        //-----------------------------------------
+        // Product
+        //-----------------------------------------
 
-                email:
-                    receipt?.toOwner?.email,
+        product: {
 
-            },
+            id:
+                receipt.productItem.product.id,
 
-        };
+            name:
+                receipt.productItem.product.name,
+
+            brand:
+                receipt.productItem.product.brand,
+
+            imageUrl:
+                receipt.productItem.product.imageUrl,
+
+            serialNumber:
+                receipt.productItem.serialNumber,
+
+            barcode:
+                receipt.productItem.barcode,
+
+        },
+
+        //-----------------------------------------
+        // Previous Owner
+        //-----------------------------------------
+
+        previousOwner: {
+
+            id:
+                receipt.fromOwner.id,
+
+            name:
+                `${receipt.fromOwner.firstName} ${receipt.fromOwner.lastName}`,
+
+            email:
+                receipt.fromOwner.email,
+
+        },
+
+        //-----------------------------------------
+        // New Owner
+        //-----------------------------------------
+
+        newOwner: {
+
+            id:
+                receipt?.toOwner?.id,
+
+            name:
+                `${receipt?.toOwner?.firstName} ${receipt?.toOwner?.lastName}`,
+
+            email:
+                receipt?.toOwner?.email,
+
+        },
+
+    };
 
 
 
-
-
-
-
-
-    return transfer;
 
 }
 

@@ -6,12 +6,47 @@ import { organizations } from "../db/schema/organizations.ts";
 import { productItems } from "../db/schema/product_items.ts";
 import { fetchRecentScansHistory } from "../services/fetchRecentScansHistory.js";
 
+import { organizationMembers } from "../db/schema/organization_members.ts";
+
+async function canCreateProduct(userId, organizationId) {
+  const organization = await db.query.organizations.findFirst({
+    where: eq(organizations.id, organizationId),
+  });
+
+  if (!organization) {
+    return { allowed: false, notFound: true };
+  }
+
+  // Organization owners can create products.
+  if (organization.ownerId === userId) {
+    return { allowed: true, notFound: false };
+  }
+
+  // Other users must be active members with products.create.
+  const member = await db.query.organizationMembers.findFirst({
+    where: and(
+      eq(organizationMembers.organizationId, organizationId),
+      eq(organizationMembers.userId, userId),
+      eq(organizationMembers.status, "ACTIVE"),
+    ),
+    with: {
+      role: true,
+    },
+  });
+
+  const permissions = member?.role?.permissions ?? [];
+
+  return {
+    allowed: permissions.includes("products.create"),
+    notFound: false,
+  };
+}
+
 export const createProduct = async (req, res) => {
   try {
 
     const {
       organizationId,
-      createdBy,
       name,
       description,
       brand,
@@ -20,10 +55,10 @@ export const createProduct = async (req, res) => {
       imageUrl,
       unit,
       weight,
-      // barcode,
       status,
     } = req.body;
 
+    
     //----------------------------------------------------
     // Validation
     //----------------------------------------------------
@@ -39,6 +74,23 @@ export const createProduct = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Product name is required.",
+      });
+    }
+
+    const authorization = await canCreateProduct(
+      req.user.id,
+      organizationId,
+    );
+
+    if (authorization.notFound) {
+      return res.status(404).json({
+        message: "Organization not found.",
+      });
+    }
+
+    if (!authorization.allowed) {
+      return res.status(403).json({
+        message: "You do not have permission to create products in this organization.",
       });
     }
 
@@ -80,7 +132,7 @@ export const createProduct = async (req, res) => {
 
         organizationId,
 
-        createdBy,
+        createdBy: req.user.id,
 
         name: name.trim(),
 

@@ -101,7 +101,7 @@ app.use("/api/users", usersRouter);
 
 
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 
 
