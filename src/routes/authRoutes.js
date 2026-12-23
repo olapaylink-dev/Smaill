@@ -10,6 +10,7 @@ import {
   forgotPassword,
   resetPassword,
   getMe,
+  piLogin,
 } from '../controllers/authController.js';
 
 import { authenticate } from '../middleware/authenticate.js';
@@ -18,6 +19,8 @@ import { authenticate } from '../middleware/authenticate.js';
 //
 // POST /api/auth/signup
 // POST /api/auth/login
+
+router.post("/pi", piLogin);
 
 router.post('/signup', signup);
 

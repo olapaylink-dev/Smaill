@@ -578,3 +578,227 @@ export const getMe = async (req, res) => {
     });
   }
 };
+
+
+
+// export const piLogin = async (req, res) => {
+//   try {
+//     const { accessToken } = req.body;
+
+//     if (!accessToken || typeof accessToken !== "string") {
+//       return res.status(400).json({
+//         message: "Pi access token is required.",
+//       });
+//     }
+
+//     // Verify the token directly with Pi.
+//     const piResponse = await axios.get(
+//       "https://api.minepi.com/v2/me",
+//       {
+//         headers: {
+//           Authorization: `Bearer ${accessToken}`,
+//         },
+//         timeout: 10000,
+//       }
+//     );
+
+//     // Support both documented response representations.
+//     const piUser = piResponse.data?.user ?? piResponse.data;
+//     const piUid = piUser?.uid;
+//     const piUsername = piUser?.username ?? null;
+
+//     if (!piUid) {
+//       return res.status(401).json({
+//         message: "Pi identity could not be verified.",
+//       });
+//     }
+
+//     // Find an existing Smaill account using Pi's verified UID.
+//     let [user] = await db
+//       .select()
+//       .from(users)
+//       .where(eq(users.piUid, piUid))
+//       .limit(1);
+
+//     // Automatically create an account for a new Pi user.
+//     if (!user) {
+//       try {
+//         const [newUser] = await db
+//           .insert(users)
+//           .values({
+//             firstName: (piUsername || "Pi User").slice(0, 100),
+//             lastName: "",
+//             email: null,
+//             passwordHash: "",
+//             piUid,
+//             piUsername,
+//             authProvider: "pi",
+//           })
+//           .returning();
+
+//         user = newUser;
+//       } catch (error) {
+//         // Handle two simultaneous first-time logins for the same Pi UID.
+//         if (error.code !== "23505") {
+//           throw error;
+//         }
+
+//         [user] = await db
+//           .select()
+//           .from(users)
+//           .where(eq(users.piUid, piUid))
+//           .limit(1);
+
+//         if (!user) {
+//           throw error;
+//         }
+//       }
+//     }
+
+//     if (user.status !== "ACTIVE") {
+//       return res.status(403).json({
+//         message: "This account is not currently active.",
+//       });
+//     }
+
+//     // Issue Smaill's own JWT, not the Pi access token.
+//     const token = jwt.sign(
+//       {
+//         id: user.id,
+//         email: user.email,
+//       },
+//       process.env.JWT_SECRET,
+//       { expiresIn: "7d" }
+//     );
+
+//     const { passwordHash, ...safeUser } = user;
+
+//     return res.status(200).json({
+//       message: "Pi login successful.",
+//       token,
+//       user: safeUser,
+//     });
+//   } catch (error) {
+//     if (error.response?.status === 401) {
+//       return res.status(401).json({
+//         message: "Pi authentication failed. Please try again.",
+//       });
+//     }
+
+//     console.error(
+//       "Pi login error:",
+//       error.response?.data || error.message
+//     );
+
+//     return res.status(500).json({
+//       message: "Unable to complete Pi login.",
+//     });
+//   }
+// };
+
+
+
+export const piLogin = async (req, res) => {
+  try {
+    const { accessToken } = req.body;
+
+    if (!accessToken || typeof accessToken !== "string") {
+      return res.status(400).json({
+        error: "Pi access token is required",
+      });
+    }
+
+    // Verify the access token directly with Pi.
+    const piResponse = await axios.get(
+      "https://api.minepi.com/v2/me",
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+        timeout: 10000,
+      }
+    );
+
+    const { uid, username } = piResponse.data;
+
+    if (!uid) {
+      return res.status(401).json({
+        error: "Unable to verify Pi account",
+      });
+    }
+
+    // Find an existing Smaill account linked to this Pi UID.
+    let user = await db.query.users.findFirst({
+      where: (users, { eq }) => eq(users.piUid, uid),
+    });
+
+    // Automatically create a Smaill account for a new Pi user.
+    if (!user) {
+      try {
+        const [newUser] = await db
+          .insert(users)
+          .values({
+            firstName: (username || "Pi User").slice(0, 100),
+            lastName: "",
+            email: null,
+            passwordHash: "",
+            piUid: uid,
+            piUsername: username || null,
+            authProvider: "pi",
+          })
+          .returning();
+
+        user = newUser;
+      } catch (createError) {
+        // Handle two simultaneous login attempts for the same Pi account.
+        if (createError.code !== "23505") {
+          throw createError;
+        }
+
+        user = await db.query.users.findFirst({
+          where: (users, { eq }) => eq(users.piUid, uid),
+        });
+
+        if (!user) {
+          throw createError;
+        }
+      }
+    }
+
+    if (user.status !== "ACTIVE") {
+      return res.status(403).json({
+        error: "Your account is not active",
+      });
+    }
+
+    // Issue Smaill's own JWT.
+    const token = jwt.sign(
+      {
+        id: user.id,
+        email: user.email,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    const { passwordHash, ...userWithoutPassword } = user;
+
+    return res.json({
+      message: "Login successful",
+      user: userWithoutPassword,
+      token,
+    });
+  } catch (err) {
+    if (err.response?.status === 401) {
+      return res.status(401).json({
+        error: "Invalid or expired Pi access token",
+      });
+    }
+
+    console.error("Pi login error:", err.message);
+
+    return res.status(500).json({
+      error: "Pi login failed",
+    });
+  }
+};

@@ -2,7 +2,6 @@ node_modules/
 .env
 dist/
 build/
-drizzle/meta/_journal.json
 
 *.log
 coverage/

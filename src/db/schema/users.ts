@@ -34,7 +34,7 @@ export const users = pgTable("users", {
 
   lastName: varchar("last_name", { length: 100 }).notNull(),
 
-  email: varchar("email", { length: 255 }).notNull().unique(),
+  email: varchar("email", { length: 255 }).unique(),
 
   phone: varchar("phone", { length: 20 }).unique(),
 
@@ -60,6 +60,8 @@ export const users = pgTable("users", {
 
   googleId: text("google_id"),
   facebookId: text("facebook_id"),
+  piUid: text("pi_uid").unique(),
+  piUsername: varchar("pi_username", { length: 255 }),
   authProvider: varchar("auth_provider", { length: 20 }),
 
   createdAt: timestamp("created_at", {
